@@ -2,6 +2,8 @@
 
 Is this crown what the dentist asked for?
 
+**Try it in your browser:** [huggingface.co/spaces/Rody144/crown-note-check](https://huggingface.co/spaces/Rody144/crown-note-check), in English or Arabic.
+
 A dentist's note to the lab is often short, vague or missing something. This tool reads the note,
 lists what was asked for, points out what needs a question, and then checks a finished crown
 design against it.
@@ -72,7 +74,7 @@ the same choice of neighbouring teeth, so this is a consistency check and not pr
 - The crown in the picture is a test case shown with permission. It is not my own design.
 - This is a learning project, not a medical device. The designer decides.
 
-## Try it
+## Run it on your computer
 
 You need Python 3.11 or later and [Ollama](https://ollama.com) with a model:
 
