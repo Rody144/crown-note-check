@@ -16,6 +16,9 @@ ABOUT = {
     "min_thickness": r"thick|thk|\bthin(ner|nest)?\b",
 }
 VAGUE = r"\bnot too\b|\bas usual\b|\bsame as\b|\blast time\b"
+NOT = r"\b(not|don'?t|never|avoid|without)\b"
+LIMIT = r"\b(less|more|at least|at most|under|over|below|above|up to|max(imum)?|min(imum)?)\b|[<>≤≥]"
+LIKELY = {"side_contact": (0, 0.5), "bite_clearance": (0, 3), "min_thickness": (0.2, 5)}   # mm, outside this: ask
 PREVIOUS = r"\b(follow|same as|like|as per) (the |my )?(previous|last (time|case|one)|before)\b"
 OLD_CROWN = r"\b(last|old|previous) (crown|one)\b"
 TOUCHES = r"(firm|heavy|full|tight) (biting|bite|occlusal|occlusion)|\bin (full )?occlusion"
@@ -45,6 +48,15 @@ def check(key, item, note, single_crown=True):
             return to("unclear", "describes the old crown, not the new one")
     if item["status"] == "words" and (re.search(VAGUE, quote) or not re.search(TERMS[key], quote)):
         return to("unclear", "no usual lab word or number")
+    if item["status"] == "words":
+        both = re.search(r"\b(light|lite)\b", quote) and re.search(r"\b(tight|heavy|firm)\b", quote)
+        if re.search(NOT, quote) or (both and not re.search(r"mesial|distal", quote)):
+            return to("unclear", "says what not to do, or two different things")
+    if item["status"] == "number":
+        low, high = LIKELY[key]
+        limit = r"\bmax(imum)?\b" if key == "min_thickness" else LIMIT
+        if not low <= item["value_mm"] <= high or re.search(limit, quote):
+            return to("unclear", "a limit or an unlikely size, not one target")
     if key == "bite_clearance" and single_crown and item["status"] == "number" and item["value_mm"] > 0 \
             and re.search(TOUCHES, note.lower()):
         return to("unclear", "asks for both contact and a gap")
@@ -54,7 +66,7 @@ def check(key, item, note, single_crown=True):
 def alerts(note):
     """Requests about the whole case that a designer should not miss."""
     text, found = note.lower(), []
-    if re.search(r"\bcall (me|us|the office|before|first|to discuss)\b|\bplease call\b", text):
+    if re.search(r"\b(call|contact) (me|us|the office|before|first|to discuss)\b|\bplease call\b", text):
         found.append("call")
     if re.search(r"\b(remake|redo)\b", text):
         found.append("remake")

@@ -46,7 +46,7 @@ def draw(crown, prep, opposing, px=26, half=(15.5, 9.0)):
     tint = cv2.GaussianBlur((label > 0.5).astype(np.float32), (0, 0), 1.5)[..., None]
     colour = tint * [0.66, 0.90, 1.0] + (1 - tint) * [0.80, 0.78, 0.76]
     image = np.where(solid[..., None], light[..., None] * colour, np.array([247, 250, 250]) / 255)
-    return (image[::-1] * 255).astype(np.uint8)
+    return (image[::-1][:-26] * 255).astype(np.uint8)             # the last rows are the ragged edge of the crop
 
 
 if __name__ == "__main__":

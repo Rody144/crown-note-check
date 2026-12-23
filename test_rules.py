@@ -41,5 +41,21 @@ def test_request_for_the_other_tooth_is_not_copied():
     assert got[0]["min_thickness"]["status"] == "missing"
 
 
+def test_wording_that_could_fool_the_rules():
+    def side(quote):
+        return check_crowns([crown(3, side=words(quote))], f"#3. {quote}.")[0]["side_contact"]["status"]
+
+    def bite(quote, value):
+        return check_crowns([crown(3, bite=number(quote, value))], f"#3. {quote}.")[0]["bite_clearance"]["status"]
+
+    assert side("Do not make the contacts tight") == "unclear"
+    assert side("Light contacts, tight contacts") == "unclear"
+    assert side("Light mesial contact, tight distal contact") == "words"
+    assert bite("Clearance at least 0.3 mm", 0.3) == "unclear"
+    assert bite("Clearance 300", 300) == "unclear"
+    assert bite("Clearance 0.3 mm", 0.3) == "number"
+    assert alerts("#3. Contact me if you have questions.") == ["call"]
+
+
 def test_call_and_remake():
     assert alerts("#3 remake. Please call me.") == ["call", "remake"]

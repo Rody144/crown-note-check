@@ -105,6 +105,8 @@ on the same notes, with the rules on). On 12 notes written before the box was te
 right, and the mistakes were fixed afterwards. Words it does not understand are shown, not guessed.
 
 `python build_web.py` saves the answers again, and `node web/check.js` tests the box.
+`node web/hard.js` tries wording that could fool it, such as "do not make the contacts tight" or
+"at least 0.3 mm". Those are treated as unclear, so the dentist is asked.
 
 ## Files
 
@@ -115,6 +117,7 @@ right, and the mistakes were fixed afterwards. Words it does not understand are 
 | `picture.py` | the picture of the crown |
 | `app.py`, `page.html` | the local page, in Arabic and English |
 | `notes*.json`, `score.py` | the made-up notes with answers, and the scoring |
+| `web/` | the version that runs in a browser |
 | `docs/sources.md` | where the lab wording comes from |
 
 Raghad Kafafy

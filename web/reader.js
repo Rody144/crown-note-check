@@ -9,6 +9,10 @@ const TERMS = {
   bite_clearance: /\b(light|lite|full|normal|firm|heavy|touching|centric|in occlusion|out of occlusion)\b/,
 };
 const VAGUE = /\bnot too\b|\bas usual\b|\bsame\b|\blast time\b|\ba bit\b|\bnice\b|whatever/;
+const NOT = /\b(not|don'?t|never|avoid|without)\b/;
+const LIMIT = /\b(less|more|at least|at most|under|over|below|above|up to|max(imum)?|min(imum)?)\b|[<>≤≥]/;
+const LIKELY = { side_contact: [0, 0.5], bite_clearance: [0, 3], min_thickness: [0.2, 5] };   // mm, outside this: ask
+const CALL = /\b(call|contact) (me|us|the office|before|first|to discuss)\b|\bplease call\b/;
 const PREVIOUS = /\b(follow|same as|like|as per) (the |my )?(previous|last (time|case|one)|before)\b/;
 const OLD_CROWN = /\b(last|old|previous) (crown|one)\b/;
 const TOUCHES = /(firm|heavy|full|tight) (biting|bite|occlusal|occlusion)|\bin (full )?occlusion/;
@@ -33,9 +37,20 @@ function sizes(clause) {
 
 const EMPTY = () => ({ status: "missing", value_mm: null, quote: "" });
 
+function doubtful(key, item, c) {
+  if (item.status === "number") {
+    const [low, high] = LIKELY[key];
+    return item.value_mm < low || item.value_mm > high || (key === "min_thickness" ? /\bmax(imum)?\b/ : LIMIT).test(c);
+  }
+  if (item.status !== "words") return false;
+  const both = /\b(light|lite)\b/.test(c) && /\b(tight|heavy|firm)\b/.test(c) && !/mesial|distal/.test(c);
+  return NOT.test(c) || both;
+}
+
 function readPart(text) {
   const result = Object.fromEntries(KEYS.map((k) => [k, EMPTY()])), unread = [], parts = {};
   let last = null;
+  text = text.replace(/\b0,(\d)/g, "0.$1").replace(/(\d),(\d+)(?=\s*mm)/g, "$1.$2").replace(/\bcontact (me|us|the office)\b/gi, "call $1");
   text = text.replace(/(\d\s*(?:mm|microns?)?)\s+(and|or)\s+(?=\d)/gi, "$1 to ");      // keep a range together
   for (const sentence of text.split(/[!?;\n]+|\.(?=\s|$)/)) {
     const low = sentence.toLowerCase();
@@ -67,6 +82,7 @@ function readPart(text) {
     else if (values.length === 1 && !(k === "bite_clearance" && values[0] > 0 && TOUCHES.test(text.toLowerCase()) )) {
       item.status = "number"; item.value_mm = values[0];
     } else if (!values.length && TERMS[k]?.test(c) && !VAGUE.test(c)) item.status = "words";
+    if (doubtful(k, item, c)) { item.status = "unclear"; item.value_mm = null; }
     result[k] = item;
   }
   return { result, unread };
@@ -75,7 +91,7 @@ function readPart(text) {
 function readNote(note) {
   const low = note.toLowerCase();
   const alerts = [];
-  if (/\bcall (me|us|the office|before|first|to discuss)\b|\bplease call\b/.test(low)) alerts.push("call");
+  if (CALL.test(low)) alerts.push("call");
   if (/\b(remake|redo)\b/.test(low)) alerts.push("remake");
   const marks = [...note.matchAll(/#\s*(\d{1,2})\s*:/g)], segments = [];
   if (marks.length > 1) marks.forEach((m, i) => segments.push([+m[1], note.slice(m.index + m[0].length, marks[i + 1]?.index)]));
