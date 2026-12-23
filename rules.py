@@ -76,8 +76,24 @@ def for_other_tooth(item, tooth, note):
     return quote in squash(others) and quote not in squash(own) and quote not in squash(parts[0])
 
 
+def tidy(crowns, note):
+    """Read what plain code can read: the tooth number of a single crown, and microns."""
+    teeth = [int(n) for n in re.findall(r"(?:#|\bno\.?|\btooth)\s*(\d{1,2})\b", note.lower()) if 1 <= int(n) <= 32]
+    crowns = [dict(c) for c in crowns]
+    if len(crowns) == 1 and teeth and crowns[0]["tooth"] not in teeth:
+        crowns[0]["tooth"] = teeth[0]
+    for crown in crowns:
+        for key in ABOUT:
+            item = crown[key]
+            micron = re.findall(r"(\d*\.?\d+)\s*(?:microns?\b|µm|μm|um\b)", item["quote"].lower())
+            if item["value_mm"] and item["value_mm"] in [float(n) for n in micron]:
+                crown[key] = {**item, "value_mm": round(item["value_mm"] / 1000, 4)}
+    return crowns
+
+
 def check_crowns(crowns, note):
     """Check every item of every crown the model returned."""
+    crowns = tidy(crowns, note)
     result = []
     for crown in crowns:
         fixed = {"tooth": crown["tooth"]}
