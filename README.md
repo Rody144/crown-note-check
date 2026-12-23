@@ -98,7 +98,7 @@ closest bite spot. "Not met" comes from the made-up notes and says nothing about
 - None of the three results has been compared directly with the number a dental design program shows.
 - The tolerances (0.10 mm for the bite, 0.02 mm for side contacts) are starting values, not a standard.
 - Thickness covers the biting surface only, not the walls.
-- The measured crowns are test cases shown with permission. They are not my own designs. The web page
+- The measured crowns are test cases. They are not my own designs. The web page
   has a separate part with pictures of designs I made in 3Shape.
 - This is a learning project, not a medical device. The designer decides.
 

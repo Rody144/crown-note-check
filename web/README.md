@@ -16,5 +16,5 @@ Is this crown what the dentist asked for? Pick a note, or type one, and see what
 what it doesn't, and what to ask the dentist. In English and Arabic.
 
 The eight ready notes were read by an AI model in advance and the answers saved. Typed notes are read
-by plain rules, without AI. The notes are made up, and the crown is a test case shown with permission.
+by plain rules, without AI. The notes are made up, and the measured crowns are test cases, not my own designs.
 A learning project by Raghad Kafafy, not a medical device.
