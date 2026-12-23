@@ -3,6 +3,7 @@
 python build_web.py      writes web/data.js and web/crown.png
 """
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -34,8 +35,10 @@ if __name__ == "__main__":
             for key in ITEMS:
                 crown[key]["design"] = compare(key, crown[key], measured) if crown["tooth"] == measured["tooth"] else None
         examples.append({"note": note, "crowns": crowns, "alerts": alerts(note)})
-    data = {"model": MODEL, "measured": measured, "examples": examples}
-    (here / "web" / "data.js").write_text("const DATA = " + json.dumps(data, indent=1) + ";\n", encoding="utf-8", newline="\n")
+    places = json.loads((here / "results" / "places.json").read_text())
+    data = {"model": MODEL, "measured": measured, "places": places, "examples": examples}
+    text = re.sub(r"\[[\d,\s]+\]", lambda m: re.sub(r"\s+", "", m.group(0)), json.dumps(data, indent=1))   # number lists on one line
+    (here / "web" / "data.js").write_text("const DATA = " + text + ";\n", encoding="utf-8", newline="\n")
     shutil.copy(here / "results" / "crown.png", here / "web" / "crown.png")
     for e in examples:
         print(e["note"], "\n   ", [(c["tooth"], *(c[k]["status"] + ("" if c[k]["value_mm"] is None else f" {c[k]['value_mm']}") + "/" + str(c[k]["design"] and c[k]["design"]["verdict"]) for k in ITEMS)) for c in e["crowns"]], e["alerts"])

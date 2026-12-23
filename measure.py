@@ -88,7 +88,9 @@ def layers(crown, radius=0.13, step=0.12):
     return normal[:, 2] > 0.5, covered
 
 
-def measure(crown, prep, opposing):
+def measure(crown, prep, opposing, where=None):
+    """Measure the crown. Pass a dict as `where` to also get the places the results come from."""
+    where = {} if where is None else where
     centre = crown.mean(0)
     up = np.linalg.svd(prep[::20] - prep[::20].mean(0), full_matrices=False)[2][2]
     up = up * np.sign((opposing.mean(0) - prep.mean(0)) @ up)
@@ -98,7 +100,13 @@ def measure(crown, prep, opposing):
     turn = np.c_[x, np.cross(up, x), up]
     crown, prep, opposing = ((v - centre) @ turn for v in (crown, prep, opposing))
 
-    result = {"bite_gap_mm": lowest(signed_gap(crown, opposing, np.array([0, 0, -1.0]))[0])}
+    def back(points):
+        return points @ turn.T + centre                    # to the coordinates of the scan files
+
+    gap, spots = signed_gap(crown, opposing, np.array([0, 0, -1.0]))
+    result = {"bite_gap_mm": lowest(gap)}
+    if len(gap):
+        where["bite"] = back(spots[np.argsort(gap)[:15]]).mean(0)
 
     bottom, top = crown[:, 2].min(), crown[:, 2].max()
     near = np.linalg.norm(prep[:, :2], axis=1) < 13
@@ -116,9 +124,11 @@ def measure(crown, prep, opposing):
             if len(tooth) < 50:
                 continue
             closest = tooth[cKDTree(outside).query(tooth)[0].argmin()]
-            gap, _ = signed_gap(outside, tooth, np.array([-closest[0], -closest[1], 0]))
+            gap, spots = signed_gap(outside, tooth, np.array([-closest[0], -closest[1], 0]))
             if len(gap):
-                sides["mesial" if closest[0] > 0 else "distal"] = lowest(gap)
+                name = "mesial" if closest[0] > 0 else "distal"
+                sides[name] = lowest(gap)
+                where[name] = back(spots[np.argsort(gap)[:15]]).mean(0)
     result["side_gap_mm"] = sides
 
     # Thickness of the biting surface only: walls and edges taper on purpose.
@@ -132,6 +142,7 @@ def measure(crown, prep, opposing):
     if len(roof) > 50 and len(biting) > 50:
         dist = cKDTree(roof).query(biting)[0]
         result["biting_thickness_mm"] = lowest(dist)
+        where["thickness"] = back(biting), dist
     return result
 
 

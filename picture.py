@@ -2,6 +2,7 @@
 
 python picture.py CASE.zip      writes results/crown.png (no names, no case number)
 """
+import json
 import re
 import sys
 import zipfile
@@ -10,10 +11,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from measure import read_points
+from measure import measure, read_points
+
+CUT = 26         # rows left out at the bottom, the ragged edge of the crop
+CELL = 6         # pixels per cell of the thickness map
 
 
-def draw(crown, prep, opposing, px=26, half=(15.5, 9.0)):
+def view(crown, prep, opposing):
+    """Centre and axes of the picture: along the row of teeth, across it, and up."""
     centre = crown.mean(0)
     up = np.linalg.svd(prep[::20] - prep[::20].mean(0), full_matrices=False)[2][2]
     up = up * np.sign((opposing.mean(0) - prep.mean(0)) @ up)
@@ -22,7 +27,11 @@ def draw(crown, prep, opposing, px=26, half=(15.5, 9.0)):
     ring = level[(np.linalg.norm(level, axis=1) > 6) & (np.linalg.norm(level, axis=1) < 11) & ((prep - centre) @ up > 0)]
     row = np.linalg.svd(ring, full_matrices=False)[2][0]           # direction of the row of teeth
     row = row * np.sign((prep.mean(0) - centre) @ row)
-    axes = np.c_[row, np.cross(up, row), up]
+    return centre, np.c_[row, np.cross(up, row), up]
+
+
+def draw(crown, prep, opposing, px=26, half=(15.5, 9.0)):
+    centre, axes = view(crown, prep, opposing)
     points = (np.vstack([prep, crown]) - centre) @ axes
     is_crown = np.r_[np.zeros(len(prep)), np.ones(len(crown))]
     keep = (abs(points[:, 0]) < half[0]) & (abs(points[:, 1]) < half[1])
@@ -46,7 +55,30 @@ def draw(crown, prep, opposing, px=26, half=(15.5, 9.0)):
     tint = cv2.GaussianBlur((label > 0.5).astype(np.float32), (0, 0), 1.5)[..., None]
     colour = tint * [0.66, 0.90, 1.0] + (1 - tint) * [0.80, 0.78, 0.76]
     image = np.where(solid[..., None], light[..., None] * colour, np.array([247, 250, 250]) / 255)
-    return (image[::-1][:-26] * 255).astype(np.uint8)             # the last rows are the ragged edge of the crop
+    return (image[::-1][:-CUT] * 255).astype(np.uint8)
+
+
+def places(crown, prep, opposing, px=26, half=(15.5, 9.0)):
+    """Where each result comes from, in picture pixels, and a small map of the thickness."""
+    centre, axes = view(crown, prep, opposing)
+    where = {}
+    measure(crown, prep, opposing, where)
+
+    def pixel(points):
+        p = (np.atleast_2d(points) - centre) @ axes
+        return np.c_[(p[:, 0] + half[0]) * px, 2 * half[1] * px - (p[:, 1] + half[1]) * px]
+
+    width, height = int(2 * half[0] * px) + 1, int(2 * half[1] * px) + 1 - CUT
+    out = {"size": [width, height], "spots": {k: [round(float(v)) for v in pixel(where[k])[0]] for k in ("bite", "mesial", "distal") if k in where}}
+    if "thickness" in where:
+        points, thick = where["thickness"]
+        xy = (pixel(points) / CELL).astype(int)
+        cols, rows = width // CELL + 1, height // CELL + 1
+        ok = (xy >= 0).all(1) & (xy[:, 0] < cols) & (xy[:, 1] < rows)
+        grid = np.full((rows, cols), np.inf)
+        np.minimum.at(grid, (xy[ok, 1], xy[ok, 0]), thick[ok])
+        out["thickness"] = {"cell": CELL, "cols": cols, "hundredths": [int(round(v * 100)) if np.isfinite(v) else 0 for v in grid.ravel()]}
+    return out
 
 
 if __name__ == "__main__":
@@ -55,5 +87,7 @@ if __name__ == "__main__":
              (r"/CAD/Crown \d+\.dcm$", r"/Raw Preparation scan\.dcm$", r"/Raw Antagonist scan\.dcm$")]
     out = Path(__file__).with_name("results") / "crown.png"
     out.parent.mkdir(exist_ok=True)
-    cv2.imwrite(str(out), draw(*(read_points(case.read(n)) for n in files)))
+    parts = [read_points(case.read(n)) for n in files]
+    cv2.imwrite(str(out), draw(*parts))
+    out.with_name("places.json").write_text(json.dumps(places(*parts)))
     print("saved", out.name)
