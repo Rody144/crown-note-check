@@ -1,0 +1,15 @@
+{"about": "Fourth made-up set, for the typing box on the web page. Written before the rules were run on it.",
+"notes": [
+{"id":1,"note":"Tooth 3, light contacts, leave 200 microns clearance.","answers":[{"tooth":3,"side_contact":{"status":"words"},"bite_clearance":{"status":"number","value_mm":0.2},"min_thickness":{"status":"missing"}}]},
+{"id":2,"note":"#3 please make the contacts really snug","answers":[{"tooth":3,"side_contact":{"status":"unclear"},"bite_clearance":{"status":"missing"},"min_thickness":{"status":"missing"}}]},
+{"id":3,"note":"#14 at least 1 mm thick everywhere, 0.4mm out of occlusion","answers":[{"tooth":14,"side_contact":{"status":"missing"},"bite_clearance":{"status":"number","value_mm":0.4},"min_thickness":{"status":"number","value_mm":1.0}}]},
+{"id":4,"note":"#19. Heavy contacts please. Bite as before.","answers":[{"tooth":19,"side_contact":{"status":"words"},"bite_clearance":{"status":"unclear"},"min_thickness":{"status":"missing"}}]},
+{"id":5,"note":"#30 tight contact mesial and distal. High bite last time so keep it low.","answers":[{"tooth":30,"side_contact":{"status":"words"},"bite_clearance":{"status":"unclear"},"min_thickness":{"status":"missing"}}]},
+{"id":6,"note":"#3 zirconia. Shade B1. Need it by Tuesday.","answers":[{"tooth":3,"side_contact":{"status":"missing"},"bite_clearance":{"status":"missing"},"min_thickness":{"status":"missing"}}]},
+{"id":7,"note":"#12. No contact with the opposing teeth. Standard proximal contacts.","answers":[{"tooth":12,"side_contact":{"status":"words"},"bite_clearance":{"status":"unclear"},"min_thickness":{"status":"missing"}}]},
+{"id":8,"note":"#5: 0.05 mm tight on both sides, bite open by 0.3 mm","answers":[{"tooth":5,"side_contact":{"status":"number","value_mm":0.05},"bite_clearance":{"status":"number","value_mm":0.3},"min_thickness":{"status":"missing"}}]},
+{"id":9,"note":"#31. Open contacts on the distal, patient has a gap there. Full occlusion.","answers":[{"tooth":31,"side_contact":{"status":"words"},"bite_clearance":{"status":"words"},"min_thickness":{"status":"missing"}}]},
+{"id":10,"note":"#4. Don't make it too thin. Contacts light.","answers":[{"tooth":4,"side_contact":{"status":"words"},"bite_clearance":{"status":"missing"},"min_thickness":{"status":"unclear"}}]},
+{"id":11,"note":"#3. Clearance between 0.2 and 0.4 mm. Normal contacts.","answers":[{"tooth":3,"side_contact":{"status":"words"},"bite_clearance":{"status":"unclear"},"min_thickness":{"status":"missing"}}]},
+{"id":12,"note":"#18 minimum thickness 0.8mm, light occlusion, light contacts","answers":[{"tooth":18,"side_contact":{"status":"words"},"bite_clearance":{"status":"words"},"min_thickness":{"status":"number","value_mm":0.8}}]}
+]}

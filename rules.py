@@ -13,7 +13,7 @@ TERMS = {
 ABOUT = {
     "side_contact": r"contact|floss|proximal|mesial|distal|neighbou?r|adjacent",
     "bite_clearance": r"clearance|clr|occl|bite|biting|oppos|space|gap|touching|\bmip\b|excursion|centric",
-    "min_thickness": r"thick|thk|thin",
+    "min_thickness": r"thick|thk|\bthin(ner|nest)?\b",
 }
 VAGUE = r"\bnot too\b|\bas usual\b|\bsame as\b|\blast time\b"
 PREVIOUS = r"\b(follow|same as|like|as per) (the |my )?(previous|last (time|case|one)|before)\b"

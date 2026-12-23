@@ -79,6 +79,16 @@ the design program first.
 
 Tests: `python -m pytest`
 
+## The web page
+
+`web/` is a version that runs in any browser with no installation. It has eight notes with the model's
+answers saved in advance, and a box for typing your own. The box uses plain rules instead of the
+model, because a model small enough for free hosting made too many mistakes (66 of 99 against 98 of 99
+on the same notes, with the rules on). On 12 notes written before the box was tested it got 34 of 36
+right, and the mistakes were fixed afterwards. Words it does not understand are shown, not guessed.
+
+`python build_web.py` saves the answers again, and `node web/check.js` tests the box.
+
 ## Files
 
 | File | What it is |
