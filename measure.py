@@ -147,5 +147,7 @@ def from_zip(path):
 
 if __name__ == "__main__":
     out = from_zip(sys.argv[1])
-    Path(__file__).with_name("results").joinpath("measured.json").write_text(json.dumps(out, indent=1))
+    folder = Path(__file__).with_name("results")
+    folder.mkdir(exist_ok=True)
+    (folder / "measured.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))

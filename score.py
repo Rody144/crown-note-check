@@ -11,6 +11,7 @@ from rules import check_crowns
 
 notes = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["notes"]
 out = Path(sys.argv[2])
+out.parent.mkdir(exist_ok=True)
 if not out.exists():
     saved = [{"id": n["id"], "got": ask(n["note"])} for n in notes]   # the model only ever sees the note
     out.write_text(json.dumps(saved, indent=1), encoding="utf-8")

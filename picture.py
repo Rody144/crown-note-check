@@ -54,5 +54,6 @@ if __name__ == "__main__":
     files = [next(n for n in case.namelist() if re.search(p, n)) for p in
              (r"/CAD/Crown \d+\.dcm$", r"/Raw Preparation scan\.dcm$", r"/Raw Antagonist scan\.dcm$")]
     out = Path(__file__).with_name("results") / "crown.png"
+    out.parent.mkdir(exist_ok=True)
     cv2.imwrite(str(out), draw(*(read_points(case.read(n)) for n in files)))
     print("saved", out.name)
