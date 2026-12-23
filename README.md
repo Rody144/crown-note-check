@@ -6,7 +6,24 @@ A dentist's note to the lab is often short, vague or missing something. This too
 lists what was asked for, points out what needs a question, and then checks a finished crown
 design against it.
 
-![The page: a note, the checklist and the measured crown](docs/page.png)
+![The page: a note, a summary and the measured crown](docs/page.png)
+
+## The idea
+
+1. The dentist sends a note with the case: "light contact, 0.3 mm clearance, minimum thickness 1.5 mm".
+2. The designer makes the crown.
+3. The tool puts the two side by side and says what matches, what doesn't, and what to ask the dentist.
+
+In real work each case has its own note and its own crown. In the demo you choose the note, and the
+crown stays the same, so you can see how the answer changes with what the dentist asked for.
+
+| Result | What it means for the designer |
+|---|---|
+| Met | the crown is as requested |
+| Not met | it differs from the request, so check it |
+| The designer decides | the request is a word such as "light", with no number |
+| Unclear | ask the dentist before going on |
+| Not written | the note says nothing about it |
 
 ## What it does
 
