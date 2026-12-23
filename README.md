@@ -58,6 +58,7 @@ I also measured 30 real crowns with a second method and compared the two:
 |---|---|
 | Bite clearance | 28 of 29 |
 | Side contacts | 33 of 48 |
+| Thickness of the biting surface | 26 of 30, and all within 0.07 mm |
 
 Bite clearance is steady. Side contacts are less so, often on the distal side.
 The two methods share the same scans and the same choice of neighbouring teeth, so this is a consistency
@@ -69,16 +70,19 @@ measured that gap on the same 30 crowns. The result was within 0.01 mm of the se
 within 0.02 mm on all 30. All 30 used the same setting. This supports the way distances are measured. It
 does not check the bite and side contact numbers themselves.
 
-Thickness is the weak part. On 10 of the 30 crowns it came out below the minimum set in the program, and
-some of those results were too thin to believe. When a number looks very unlikely, the page says so and
-gives no verdict, but it does not catch every mistake.
+Thickness gave some impossible results at first, because a deep groove on the outside could be taken for
+the inside of the crown. The tool now uses the prepared tooth to tell the two apart. After the fix, 25 of
+the 30 crowns were at or above the minimum thickness set in the program, and the other 5 were up to
+0.12 mm below it. The program allows a designer to go below that minimum, so those 5 may be real.
+
+When a number looks very unlikely, the page says so and gives no verdict, but it may not catch every
+mistake.
 
 ## Limits
 
 - The notes are made up, some of them modelled on wording that dental labs publish. No real
   prescriptions were used. The same person wrote the notes, the answers and the rules.
-- Bite clearance and side contacts have not been compared with the numbers a dental design program shows.
-- Thickness is not reliable yet.
+- None of the three results has been compared directly with the number a dental design program shows.
 - The tolerances (0.10 mm for the bite, 0.02 mm for side contacts) are starting values, not a standard.
 - Thickness covers the biting surface only, not the walls.
 - The crown in the picture is a test case shown with permission. It is not my own design.

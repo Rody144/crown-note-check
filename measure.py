@@ -124,8 +124,11 @@ def measure(crown, prep, opposing):
     # Thickness of the biting surface only: walls and edges taper on purpose.
     flat, covered = layers(crown)
     under = outline_mask(crown[:, :2], crown[:, :2], shrink=1.6)
-    roof = crown[flat & covered & under]
-    biting = crown[flat & ~covered & under]
+    # The inside of the crown follows the prepared tooth closely, the outside does not. Without this
+    # check, a deep groove outside can be taken for the inside.
+    # Its steep parts count too: the thinnest spot is often at a corner.
+    roof = crown[to_prep < 0.25]
+    biting = crown[flat & ~covered & under & (to_prep > 0.3)]
     if len(roof) > 50 and len(biting) > 50:
         dist = cKDTree(roof).query(biting)[0]
         result["biting_thickness_mm"] = lowest(dist)
