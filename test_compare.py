@@ -32,5 +32,11 @@ def test_open_side_is_not_a_light_contact():
     assert compare("side_contact", item("words", quote="light contacts"), m)["verdict"] == "not_met"
 
 
+def test_unlikely_numbers_are_not_trusted():
+    assert compare("side_contact", item("words", quote="light contacts"), {"side_gap_mm": {"distal": -0.7}})["verdict"] == "recheck"
+    assert compare("min_thickness", item("number", 1.0), {"biting_thickness_mm": 0.1})["verdict"] == "recheck"
+    assert compare("bite_clearance", item("missing"), {"bite_gap_mm": -0.5})["verdict"] == "recheck"
+
+
 def test_nothing_measured():
     assert compare("bite_clearance", item("number", 0.3), {}) is None
