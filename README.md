@@ -78,6 +78,19 @@ the 30 crowns were at or above the minimum thickness set in the program, and the
 When a number looks very unlikely, the page says so and gives no verdict, but it may not catch every
 mistake.
 
+## From one crown to a list
+
+A designer or a reviewer has many crowns to look at, not one. The web page also has a review list: nine
+crowns with nine made-up notes, sorted by what needs attention first.
+
+1. Ask the dentist first: something is unclear, or the note says nothing.
+2. Check the design: a request is not met.
+3. The designer decides: the request is a word with no number.
+4. Matches the note.
+
+Opening a crown shows where on it each problem is: thin areas in red, and rings at the contacts and at the
+closest bite spot. "Not met" comes from the made-up notes and says nothing about the original work.
+
 ## Limits
 
 - The notes are made up, some of them modelled on wording that dental labs publish. No real
@@ -85,7 +98,8 @@ mistake.
 - None of the three results has been compared directly with the number a dental design program shows.
 - The tolerances (0.10 mm for the bite, 0.02 mm for side contacts) are starting values, not a standard.
 - Thickness covers the biting surface only, not the walls.
-- The crown in the picture is a test case shown with permission. It is not my own design.
+- The measured crowns are test cases shown with permission. They are not my own designs. The web page
+  has a separate part with pictures of designs I made in 3Shape.
 - This is a learning project, not a medical device. The designer decides.
 
 ## Run it on your computer
@@ -120,7 +134,7 @@ model, because a model small enough for free hosting made too many mistakes (66 
 on the same notes, with the rules on). On 12 notes written before the box was tested it got 34 of 36
 right, and the mistakes were fixed afterwards. Words it does not understand are shown, not guessed.
 
-`python build_web.py` saves the answers again, and `node web/check.js` tests the box.
+`python build_web.py` saves the answers again, `python build_queue.py CASES.json` prepares the review list, and `node web/check.js` tests the box.
 `node web/hard.js` tries wording that could fool it, such as "do not make the contacts tight" or
 "at least 0.3 mm". Those are treated as unclear, so the dentist is asked.
 
@@ -131,6 +145,7 @@ right, and the mistakes were fixed afterwards. Words it does not understand are 
 | `read_note.py`, `rules.py` | reading the note and checking the answer |
 | `measure.py`, `compare.py` | measuring the crown and comparing it with the note |
 | `picture.py` | the picture of the crown |
+| `build_web.py`, `build_queue.py` | preparing the data for the web page |
 | `app.py`, `page.html` | the local page, in Arabic and English |
 | `notes*.json`, `score.py` | the made-up notes with answers, and the scoring |
 | `web/` | the version that runs in a browser |

@@ -17,4 +17,10 @@ for (const f of ["notes", "notes_new", "notes_web", "notes_web_new", "notes_type
 const DATA = new Function(fs.readFileSync(path.join(__dirname, "data.js"), "utf8") + "return DATA")();
 let same = 0, total = 0;
 for (const e of DATA.examples) for (const c of e.crowns) for (const k of KEYS) { total++; if (JSON.stringify(compareItem(k, c[k], DATA.measured).verdict) === JSON.stringify(c[k].design.verdict)) same++; }
+const QUEUE = new Function(fs.readFileSync(path.join(__dirname, "queue.js"), "utf8") + "return QUEUE")();
+for (const q of QUEUE) {
+  if (q.crowns.length !== 1 || q.crowns[0].tooth !== q.measured.tooth) console.log(`  list ${q.id}: tooth does not match`);
+  if (!fs.existsSync(path.join(__dirname, "queue", q.id + ".jpg"))) console.log(`  list ${q.id}: picture missing`);
+}
+console.log(`review list: ${QUEUE.length} crowns`);
 console.log(`verdicts equal to compare.py: ${same}/${total}`);
