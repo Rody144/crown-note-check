@@ -1,0 +1,82 @@
+# Crown note check
+
+Is this crown what the dentist asked for?
+
+A dentist's note to the lab is often short, vague or missing something. This tool reads the note,
+lists what was asked for, points out what needs a question, and then checks a finished crown
+design against it.
+
+![The page: a note, the checklist and the measured crown](docs/page.png)
+
+## What it does
+
+1. **Reads the note.** A language model running on the same computer fills in three items for each
+   crown: side contacts, bite clearance and minimum thickness.
+2. **Checks the reading.** Plain rules go over every answer. The words have to be in the note, the
+   number has to be in the note, and wording such as "a bit low" or "same as last time" becomes
+   *unclear: ask the dentist*. I added this because the model on its own never said "unclear".
+3. **Measures the crown.** Ordinary geometry, no AI: the gap to the opposing teeth, the gap or overlap
+   with each neighbour, and the thinnest part of the biting surface.
+4. **Compares.** Each request is shown as met, not met, or left to the designer. "Light contact" has no
+   agreed number, so the tool shows the measurement and does not decide.
+
+## How well it works so far
+
+| Test | Model alone | With the rules |
+|---|---|---|
+| 10 new notes | 21 of 30 | 28 of 30 |
+| 6 more new notes, some in microns | 14 of 18 | 16 of 18 |
+
+These are the first results on notes the rules had not been adjusted to. The mistakes were used to
+improve the rules afterwards, so running the tests today gives higher numbers.
+
+The measurements are tested on shapes of known size and come within 0.02 mm for gaps and 0.05 mm for
+thickness.
+
+## Limits
+
+- The notes are made up, some of them modelled on wording that dental labs publish. No real
+  prescriptions were used. The same person wrote the notes, the answers and the rules.
+- The measurements have not been compared with a dental design program yet.
+- Few real crowns have been measured, and on one of them a side contact came out implausibly high.
+- The tolerances (0.10 mm for the bite, 0.02 mm for side contacts) are starting values, not a standard.
+- Thickness covers the biting surface only, not the walls.
+- The crown in the picture is a test case shown with permission. It is not my own design.
+- This is a learning project, not a medical device. The designer decides.
+
+## Try it
+
+You need Python 3.11 or later and [Ollama](https://ollama.com) with a model:
+
+```
+ollama pull qwen2.5vl:7b
+python app.py
+```
+
+The page opens at http://localhost:8765 and nothing leaves the computer. On Windows you can
+double-click `start.bat`.
+
+To measure a crown (needs `pip install -r requirements.txt`):
+
+```
+python measure.py CASE.zip
+python picture.py CASE.zip
+```
+
+Case files are not included. Only open scan files can be read; locked ones have to be exported from
+the design program first.
+
+Tests: `python -m pytest`
+
+## Files
+
+| File | What it is |
+|---|---|
+| `read_note.py`, `rules.py` | reading the note and checking the answer |
+| `measure.py`, `compare.py` | measuring the crown and comparing it with the note |
+| `picture.py` | the picture of the crown |
+| `app.py`, `page.html` | the local page, in Arabic and English |
+| `notes*.json`, `score.py` | the made-up notes with answers, and the scoring |
+| `docs/sources.md` | where the lab wording comes from |
+
+Raghad Kafafy

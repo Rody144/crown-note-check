@@ -1,0 +1,7 @@
+results/
+__pycache__/
+*.zip
+*.dcm
+*.stl
+review/
+.pytest_cache/

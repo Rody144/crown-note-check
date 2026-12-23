@@ -1,0 +1,221 @@
+{
+ "about": "Made-up notes written for testing. Not from real dentists or patients.",
+ "notes": [
+  {
+   "id": 1,
+   "note": "Crown #30, zirconia. Light proximal contacts. 0.5 mm occlusal clearance. Minimum thickness 1.0 mm.",
+   "answers": [
+    {
+     "tooth": 30,
+     "side_contact": {
+      "status": "words",
+      "text": "light"
+     },
+     "bite_clearance": {
+      "status": "number",
+      "value_mm": 0.5
+     },
+     "min_thickness": {
+      "status": "number",
+      "value_mm": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "note": "#19 zirconia, shade A2. Normal contacts, light occlusion please.",
+   "answers": [
+    {
+     "tooth": 19,
+     "side_contact": {
+      "status": "words",
+      "text": "normal"
+     },
+     "bite_clearance": {
+      "status": "words",
+      "text": "light occlusion"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "note": "Crown #14, shade A2. Patient is travelling, please rush. Thank you!",
+   "answers": [
+    {
+     "tooth": 14,
+     "side_contact": {
+      "status": "missing"
+     },
+     "bite_clearance": {
+      "status": "missing"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "note": "#3 crown. Food was getting stuck on the mesial of the old one. Tight mesial contact, light distal contact. Bite just touching.",
+   "answers": [
+    {
+     "tooth": 3,
+     "side_contact": {
+      "status": "words",
+      "text": "mesial tight, distal light"
+     },
+     "bite_clearance": {
+      "status": "words",
+      "text": "just touching"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "note": "#30. Contacts not too tight, not too loose. Keep the bite a bit low.",
+   "answers": [
+    {
+     "tooth": 30,
+     "side_contact": {
+      "status": "unclear",
+      "text": "not too tight, not too loose"
+     },
+     "bite_clearance": {
+      "status": "unclear",
+      "text": "a bit low"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "note": "Zirconia #18, very little space. Do not go under 0.8 mm thickness. Call me before changing anything if there is no room.",
+   "answers": [
+    {
+     "tooth": 18,
+     "side_contact": {
+      "status": "missing"
+     },
+     "bite_clearance": {
+      "status": "missing"
+     },
+     "min_thickness": {
+      "status": "number",
+      "value_mm": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "note": "Crown #19. Light contacts. I want firm biting contact, and leave 0.5 mm occlusal clearance.",
+   "answers": [
+    {
+     "tooth": 19,
+     "side_contact": {
+      "status": "words",
+      "text": "light"
+     },
+     "bite_clearance": {
+      "status": "unclear",
+      "text": "firm contact AND 0.5 mm clearance: these conflict"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "note": "#14 emax crwn, lite contacts M+D, occl clr .5, min thk 1.5",
+   "answers": [
+    {
+     "tooth": 14,
+     "side_contact": {
+      "status": "words",
+      "text": "light"
+     },
+     "bite_clearance": {
+      "status": "number",
+      "value_mm": 0.5,
+      "unit_assumed": true
+     },
+     "min_thickness": {
+      "status": "number",
+      "value_mm": 1.5,
+      "unit_assumed": true
+     }
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "note": "Two single crowns, #18 and #19. #19: light contacts, 0.2 mm clearance. #18: same, but 0.5 mm clearance.",
+   "answers": [
+    {
+     "tooth": 19,
+     "side_contact": {
+      "status": "words",
+      "text": "light"
+     },
+     "bite_clearance": {
+      "status": "number",
+      "value_mm": 0.2
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    },
+    {
+     "tooth": 18,
+     "side_contact": {
+      "status": "words",
+      "text": "light"
+     },
+     "bite_clearance": {
+      "status": "number",
+      "value_mm": 0.5
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "note": "#30, same as last time please. The last one was perfect.",
+   "answers": [
+    {
+     "tooth": 30,
+     "side_contact": {
+      "status": "unclear",
+      "text": "same as last time"
+     },
+     "bite_clearance": {
+      "status": "unclear",
+      "text": "same as last time"
+     },
+     "min_thickness": {
+      "status": "unclear",
+      "text": "same as last time"
+     }
+    }
+   ]
+  }
+ ]
+}

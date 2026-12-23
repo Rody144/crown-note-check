@@ -1,0 +1,117 @@
+{
+ "about": "Third made-up set, written with the micron fix and before running the model on it.",
+ "notes": [
+  {
+   "id": 1,
+   "note": "#12 zirconia, contacts 30 µm tight, 0.1mm clearance.",
+   "answers": [
+    {
+     "tooth": 12,
+     "side_contact": {
+      "status": "number",
+      "value_mm": 0.03
+     },
+     "bite_clearance": {
+      "status": "number",
+      "value_mm": 0.1
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "note": "#29. Passive contacts, leave 200um clearance, 1 mm minimum thickness.",
+   "answers": [
+    {
+     "tooth": 29,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "number",
+      "value_mm": 0.2
+     },
+     "min_thickness": {
+      "status": "number",
+      "value_mm": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "note": "#4 zirconia, shade A3, match adjacent teeth. Please call.",
+   "answers": [
+    {
+     "tooth": 4,
+     "side_contact": {
+      "status": "missing"
+     },
+     "bite_clearance": {
+      "status": "missing"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "note": "#13. Broad contacts. No contact in excursions, light in centric.",
+   "answers": [
+    {
+     "tooth": 13,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "words"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "note": "#32 full contour zirconia. Keep it as thick as possible. Contacts standard.",
+   "answers": [
+    {
+     "tooth": 32,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "missing"
+     },
+     "min_thickness": {
+      "status": "unclear"
+     }
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "note": "#21. The last crown had an open contact, please fix that. In occlusion.",
+   "answers": [
+    {
+     "tooth": 21,
+     "side_contact": {
+      "status": "unclear"
+     },
+     "bite_clearance": {
+      "status": "words"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  }
+ ]
+}

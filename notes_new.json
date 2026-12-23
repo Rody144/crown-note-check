@@ -1,0 +1,190 @@
+{
+ "about": "Second made-up set, written after the rules and before running the model on it.",
+ "notes": [
+  {
+   "id": 1,
+   "note": "#31 zirconia. Make the contacts whatever you think is best. 0.3 mm clearance.",
+   "answers": [
+    {
+     "tooth": 31,
+     "side_contact": {
+      "status": "unclear"
+     },
+     "bite_clearance": {
+      "status": "number",
+      "value_mm": 0.3
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "note": "Crown #12 emax. Tight contacts, in occlusion. At least 1.2 mm thick.",
+   "answers": [
+    {
+     "tooth": 12,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "words"
+     },
+     "min_thickness": {
+      "status": "number",
+      "value_mm": 1.2
+     }
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "note": "#20. Patient grinds at night. Please be careful with the bite.",
+   "answers": [
+    {
+     "tooth": 20,
+     "side_contact": {
+      "status": "missing"
+     },
+     "bite_clearance": {
+      "status": "unclear"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "note": "#15 zirconia, margin is deep on the distal. Shade A3.",
+   "answers": [
+    {
+     "tooth": 15,
+     "side_contact": {
+      "status": "missing"
+     },
+     "bite_clearance": {
+      "status": "missing"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "note": "#28: open contact on the distal, normal on the mesial. Out of occlusion.",
+   "answers": [
+    {
+     "tooth": 28,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "words"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "note": "#3. Contacts should be nice. Put it in full occlusion but keep 0.4 mm of space from the opposing tooth.",
+   "answers": [
+    {
+     "tooth": 3,
+     "side_contact": {
+      "status": "unclear"
+     },
+     "bite_clearance": {
+      "status": "unclear"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "note": "#21 crown, light contacts, clearance 0.2 mm, do not go thinner than 0.7 mm.",
+   "answers": [
+    {
+     "tooth": 21,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "number",
+      "value_mm": 0.2
+     },
+     "min_thickness": {
+      "status": "number",
+      "value_mm": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "note": "#5. Same contacts as the crown on #4. Light occlusion.",
+   "answers": [
+    {
+     "tooth": 5,
+     "side_contact": {
+      "status": "unclear"
+     },
+     "bite_clearance": {
+      "status": "words"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "note": "#29 zirconia. Make it as thin as you can. Light contacts.",
+   "answers": [
+    {
+     "tooth": 29,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "missing"
+     },
+     "min_thickness": {
+      "status": "unclear"
+     }
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "note": "#13. Bite was high on the last crown, so make this one better. Normal contacts. Thickness 1.0 mm.",
+   "answers": [
+    {
+     "tooth": 13,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "unclear"
+     },
+     "min_thickness": {
+      "status": "number",
+      "value_mm": 1.0
+     }
+    }
+   ]
+  }
+ ]
+}

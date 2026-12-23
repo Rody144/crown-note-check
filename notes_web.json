@@ -1,0 +1,237 @@
+{
+ "about": "Made-up notes modelled on wording that published lab guides and articles show. Answers follow those guides where they give one, otherwise our own reading. No real cases.",
+ "notes": [
+  {
+   "id": 1,
+   "note": "#30 zirconia A2",
+   "source": "elegantlab.com",
+   "answers": [
+    {
+     "tooth": 30,
+     "side_contact": {
+      "status": "missing"
+     },
+     "bite_clearance": {
+      "status": "missing"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "note": "#30 zirconia, A2. Medium contacts, floss should snap. Light contact in MIP, none in excursions. Bruxer.",
+   "source": "elegantlab.com",
+   "answers": [
+    {
+     "tooth": 30,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "words"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "note": "#14 full contour zirconia, light occlusion, see photo.",
+   "source": "lagunadentalarts.com",
+   "answers": [
+    {
+     "tooth": 14,
+     "side_contact": {
+      "status": "missing"
+     },
+     "bite_clearance": {
+      "status": "words"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "note": "#19 zirconia. Please call me.",
+   "source": "lagunadentalarts.com",
+   "answers": [
+    {
+     "tooth": 19,
+     "side_contact": {
+      "status": "missing"
+     },
+     "bite_clearance": {
+      "status": "missing"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "note": "#3 remake. Please make it better this time.",
+   "source": "lagunadentalarts.com",
+   "answers": [
+    {
+     "tooth": 3,
+     "side_contact": {
+      "status": "missing"
+     },
+     "bite_clearance": {
+      "status": "missing"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "note": "#19. Slightly firm mesial contact, food trap on the distal.",
+   "source": "dentaleconomics.com (Patel)",
+   "answers": [
+    {
+     "tooth": 19,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "missing"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "note": "#18 zirconia. Space the crown minimally from the opposing, about 25 microns.",
+   "source": "dentaleconomics.com (Christensen)",
+   "answers": [
+    {
+     "tooth": 18,
+     "side_contact": {
+      "status": "missing"
+     },
+     "bite_clearance": {
+      "status": "number",
+      "value_mm": 0.025
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "note": "#31 zirconia. Contacts slightly tight, about 50 microns. Occlusion spacing 50 microns.",
+   "source": "dentaleconomics.com (Christensen)",
+   "answers": [
+    {
+     "tooth": 31,
+     "side_contact": {
+      "status": "number",
+      "value_mm": 0.05
+     },
+     "bite_clearance": {
+      "status": "number",
+      "value_mm": 0.05
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "note": "#2. Heavy contacts. Minimal clearance on the distal occlusal, keep it monolithic.",
+   "source": "dentaleconomics.com (Patel)",
+   "answers": [
+    {
+     "tooth": 2,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "unclear"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "note": "#30. Out of occlusion. Standard contacts. If there is no room, call before reducing the opposing.",
+   "source": "dentalcreationsinc.com",
+   "answers": [
+    {
+     "tooth": 30,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "words"
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "note": "#20 emax. Normal contacts, light occlusion. Lab to advise on thickness.",
+   "source": "dentalcreationsinc.com",
+   "answers": [
+    {
+     "tooth": 20,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "words"
+     },
+     "min_thickness": {
+      "status": "unclear"
+     }
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "note": "#15. Contacts tight and broad. Leave it 300 microns out of occlusion.",
+   "source": "dentaleconomics.com (Christensen)",
+   "answers": [
+    {
+     "tooth": 15,
+     "side_contact": {
+      "status": "words"
+     },
+     "bite_clearance": {
+      "status": "number",
+      "value_mm": 0.3
+     },
+     "min_thickness": {
+      "status": "missing"
+     }
+    }
+   ]
+  }
+ ]
+}
