@@ -60,15 +60,25 @@ I also measured 30 real crowns with a second method and compared the two:
 | Side contacts | 33 of 48 |
 
 Bite clearance is steady. Side contacts are less so, often on the distal side.
-Thickness was checked with one method only, and a few results were too thin to believe. When a
-number looks unlikely, the page says so and gives no verdict. The two methods share the same scans and
-the same choice of neighbouring teeth, so this is a consistency check and not proof.
+The two methods share the same scans and the same choice of neighbouring teeth, so this is a consistency
+check and not proof.
+
+One distance could be checked against the design program itself. The case files keep the cement gap the
+program was set to, which is the small space between the inside of the crown and the prepared tooth. I
+measured that gap on the same 30 crowns. The result was within 0.01 mm of the setting on 26 of them and
+within 0.02 mm on all 30. All 30 used the same setting. This supports the way distances are measured. It
+does not check the bite and side contact numbers themselves.
+
+Thickness is the weak part. On 10 of the 30 crowns it came out below the minimum set in the program, and
+some of those results were too thin to believe. When a number looks very unlikely, the page says so and
+gives no verdict, but it does not catch every mistake.
 
 ## Limits
 
 - The notes are made up, some of them modelled on wording that dental labs publish. No real
   prescriptions were used. The same person wrote the notes, the answers and the rules.
-- The measurements have not been compared with a dental design program yet.
+- Bite clearance and side contacts have not been compared with the numbers a dental design program shows.
+- Thickness is not reliable yet.
 - The tolerances (0.10 mm for the bite, 0.02 mm for side contacts) are starting values, not a standard.
 - Thickness covers the biting surface only, not the walls.
 - The crown in the picture is a test case shown with permission. It is not my own design.
