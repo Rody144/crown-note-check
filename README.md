@@ -4,6 +4,8 @@ Is this crown what the dentist asked for?
 
 **Try it in your browser:** [huggingface.co/spaces/Rody144/crown-note-check](https://huggingface.co/spaces/Rody144/crown-note-check), in English or Arabic.
 
+**Was a crown ground after it was made?** Compare your own two files: [huggingface.co/spaces/Rody144/crown-grinding-check](https://huggingface.co/spaces/Rody144/crown-grinding-check)
+
 A dentist's note to the lab is often short, vague or missing something. This tool reads the note,
 lists what was asked for, points out what needs a question, and then checks a finished crown
 design against it.
@@ -136,6 +138,8 @@ only what the tool found. On 20 other crowns ground the same way, with the 0.10 
 places of 0.5 mm² or more and none of 23 smaller ones, and marked none of the 20 untouched crowns.
 
 ### Try it with your own files
+
+**Open it in your browser:** [huggingface.co/spaces/Rody144/crown-grinding-check](https://huggingface.co/spaces/Rody144/crown-grinding-check)
 
 `space/app.py` is a small web page: upload the design of a crown and a later scan, both as STL, and see in 3D where
 material is missing. The files can lie in any position, and the scan can also show the teeth beside the crown.
