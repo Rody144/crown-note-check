@@ -80,12 +80,12 @@ def grooves(points, faces):
 
 def paint(result):
     """Cream crown, red where a found place is. Only places the tool reports are coloured."""
-    points, compared, loss = result["points"], result["compared"], np.nan_to_num(result["loss"])
+    points, compared, loss = result["points"], result["compared"], np.nan_to_num(result["extra"])
     dist, near = cKDTree(points[compared]).query(points)
     value = np.where(dist < 0.3, loss[near], 0)
     at = np.array([s["at"] for s in result["spots"]]).reshape(-1, 3)
     close = np.linalg.norm(points[:, None] - at[None], axis=2).min(1) < 2.2 if len(at) else np.zeros(len(points), bool)
-    share = np.where(close, np.clip((value - 0.05) / 0.12, 0, 1), 0)[:, None]
+    share = np.where(close, np.clip((value - 0.03) / 0.08, 0, 1), 0)[:, None]
     return np.clip((CREAM * (1 - share) + RED * share) * grooves(points, result["faces"]), 0, 1)
 
 

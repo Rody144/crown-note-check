@@ -38,3 +38,47 @@ def test_light_grinding_is_missed():
     at = np.argmin(np.linalg.norm(d[:, :2] - [2, 2], axis=1))
     scan = simulate.rescan(d - n * simulate.facet(d, n, at, 0.08, rng)[:, None], n, rng)
     assert grind.spots(d, grind.removed(d, n, grind.align(scan, d, n)), n) == []
+
+
+def small(d, n, scan):
+    placed = grind.align(scan, d, n)
+    return grind.small_spots(d, n, placed, grind.removed(d, n, placed))[0]
+
+
+def rounded(d, n):
+    """A printed crown: every ridge a little lower, every groove a little higher."""
+    around = np.array([d[i].mean(0) for i in grind.cKDTree(d).query_ball_point(d, 0.8)])
+    return d - n * (0.4 * np.einsum("ij,ij->i", d - around, n))[:, None]
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_finds_a_small_place_on_a_rounded_crown(seed):
+    rng, d = np.random.default_rng(seed), crown()
+    n = grind.outward(d)
+    at = np.argmin(np.linalg.norm(d[:, :2] - [2, 2], axis=1))
+    loss = 0.18 * np.clip((0.55 - np.linalg.norm(d - d[at], axis=1)) / 0.15, 0, 1)
+    found = small(d, n, simulate.rescan(rounded(d, n) - n * loss[:, None], n, rng))
+    assert len(found) == 1
+    assert np.linalg.norm(found[0]["at"][:2] - [2, 2]) < 0.4
+
+
+def test_rounded_cusps_are_not_grinding():
+    rng, d = np.random.default_rng(5), crown()
+    n = grind.outward(d)
+    assert small(d, n, simulate.rescan(rounded(d, n), n, rng)) == []
+
+
+def test_a_bulge_beside_untouched_material_is_not_grinding():
+    """Extra material makes its surroundings look low. Nothing is missing there."""
+    rng, d = np.random.default_rng(6), crown()
+    n = grind.outward(d)
+    bulge = 0.35 * (np.linalg.norm(d[:, :2], axis=1) < 2.2) * (np.linalg.norm(d[:, :2], axis=1) > 0.6)
+    assert small(d, n, simulate.rescan(d + n * bulge[:, None], n, rng)) == []
+
+
+def test_a_wide_ground_place_is_kept():
+    rng, d = np.random.default_rng(7), crown()
+    n = grind.outward(d)
+    loss = 0.3 * np.clip((2.6 - np.linalg.norm(d[:, :2] - [0.5, 0], axis=1)) / 0.4, 0, 1)
+    found = small(d, n, simulate.rescan(d - n * loss[:, None], n, rng))
+    assert found and np.linalg.norm(found[0]["at"][:2] - [0.5, 0]) < 1.5

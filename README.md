@@ -148,19 +148,29 @@ material is missing. The files can lie in any position, and the scan can also sh
     pip install -r space/requirements.txt
     python space/app.py
 
-I tested the whole path, from file to answer, on the same printed crowns. The scan files were ground on the
-computer and saved in a random position:
+I tested the whole path, from file to answer, on the same printed crowns: 32 scans of the crown alone, and 8 scans
+of the crown between teeth. The scan files were ground on the computer and saved in a random position:
 
-| Test | Result |
-|---|---|
-| Untouched crowns wrongly marked | 2 of 32 |
-| Ground places of 2 mm² or more, found | 19 of 20 |
-| Smaller places, found | 0 of 20 |
-| Extra false places on 20 ground crowns | 1 |
-| Crown of the other side, or a changed shape, refused (limit set on some of these pairs) | 6 of 6 |
+| Test | First version | Now |
+|---|---|---|
+| Ground places of 1 mm² or more, found | 47 of 50 | **50 of 50** |
+| Places of 0.5 to 1 mm², found | 3 of 10 | **9 of 10** |
+| Places smaller than 0.5 mm², found | 0 of 20 | 7 of 20 |
+| Untouched crowns wrongly marked | 2 of 40 | 1 of 40 |
+| Extra false places on the 40 ground crowns | 2 | 4 |
+| Crown of the other side, or a changed shape, refused (limit set on some of these pairs) | 6 of 6 | 6 of 6 |
 
-So it finds clear grinding and misses small places. If the design and the scan of a single crown are swapped, the
-page can't always notice.
+**Why small places were missed.** A printed crown is a little rounder than its design, so some material is "missing" on every
+cusp without any grinding. The first version could only ignore all small differences. Now `grind.py` estimates this
+rounding from the crown itself and takes it away first. I set this on 16 crowns. On the other 16, with many more
+grindings, it found 44 of 49 places of 0.5 to 1 mm².
+
+An earlier version of this page said that places under 2 mm² were missed. I had measured the size of the ground places
+too roughly in that test. The table above uses their exact size.
+
+Very small places are still missed, and there are slightly more false places on ground crowns. If the design and the scan of a
+single crown are swapped, the page can't always notice. The tables above this section, and the example on the first web page,
+use the first version.
 
 ### Several crowns: is there a repeated mistake?
 
@@ -176,7 +186,7 @@ turned to a random position, and the clicks on the cheek side were off by about 
 |---|---|
 | Groups with a hidden repeated mistake (6 of 8 crowns), found | 2 of 2 |
 | Groups ground at random, called repeated | 0 of 2 |
-| Places shown that were really ground there | 39 of 41 |
+| Places shown that were really ground there | 41 of 42 |
 
 In thousands of made-up groups, about 1 random group in 20 was called repeated. A mistake on 80% of the crowns was
 noticed in about 9 of 10 groups of eight, and one on 60% in about 7 of 10.

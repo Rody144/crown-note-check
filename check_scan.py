@@ -233,4 +233,5 @@ def compare(design_file, scan_file):
     close = float((abs(loss[np.isfinite(loss)]) < 0.15).mean()) if np.isfinite(loss).any() else 0.0
     if close < SAME or seen < 0.6:
         raise Problem("different")
-    return {"points": points, "faces": faces, "compared": out, "loss": loss, "spots": grind.spots(d, loss, n), "fit": fit, "seen": seen, "close": close, "alone": alone, "move": move if alone else np.linalg.inv(back)}
+    spots, extra = grind.small_spots(d, n, placed, loss)
+    return {"points": points, "faces": faces, "compared": out, "loss": loss, "extra": extra, "spots": spots, "fit": fit, "seen": seen, "close": close, "alone": alone, "move": move if alone else np.linalg.inv(back)}

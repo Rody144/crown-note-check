@@ -12,6 +12,8 @@ from measure import patch_normals
 
 LEAST = 0.10          # mm, less than this is treated as noise. Chosen on real scans of printed crowns, see real_scans/
 SMALLEST = 0.3        # mm2, smaller spots are ignored
+EXTRA = 0.07          # mm more than expected, for small_spots. Chosen on 16 printed crowns, tested on the other 16
+WIDE = 3.0            # mm2, spots this large are also taken from spots()
 
 
 def outward(points, up=np.array([0, 0, 1.0])):
@@ -43,14 +45,19 @@ def align(scan, design, normals, rounds=40, keep=0.7):
     return moved
 
 
-def removed(design, normals, scan, reach=0.35, far=0.9):
-    """How much is missing at each design point, in mm. NaN where the scan has no data."""
+def missing_here(design, normals, scan, far=0.9):
+    """Missing material at each design point from the few scan points around it, in mm. NaN without data."""
     dist, idx = cKDTree(scan).query(design, 8, distance_upper_bound=far)
     seen = np.isfinite(dist)
     offset = np.einsum("ijk,ik->ij", np.r_[scan, [[0, 0, 0]]][idx] - design[:, None], normals)
     side = np.sqrt(np.maximum(np.where(seen, dist, np.inf) ** 2 - offset ** 2, 0))
     ok = seen & (side < 0.3)
-    loss = np.where(ok.sum(1) >= 3, -np.where(ok, offset, 0).sum(1) / np.maximum(ok.sum(1), 1), np.nan)
+    return np.where(ok.sum(1) >= 3, -np.where(ok, offset, 0).sum(1) / np.maximum(ok.sum(1), 1), np.nan)
+
+
+def removed(design, normals, scan, reach=0.35, far=0.9):
+    """How much is missing at each design point, in mm. NaN where the scan has no data."""
+    loss = missing_here(design, normals, scan, far)
     near = cKDTree(design).query_ball_point(design, reach)          # calm down the scan noise
     return np.array([np.nanmedian(loss[i]) if np.isfinite(loss[i]).any() else np.nan for i in near])
 
@@ -70,3 +77,66 @@ def spots(design, loss, normals, least=LEAST, smallest=SMALLEST):
         if len(i) * area >= smallest:
             out.append({"at": np.average(design[i], axis=0, weights=loss[i]), "depth": float(np.quantile(loss[i], 0.95)), "area": float(len(i) * area)})
     return sorted(out, key=lambda s: -s["depth"] * s["area"])
+
+
+def biting_side(design, normals):
+    return np.where((design[:, 2] > np.percentile(design[:, 2], 35)) & (normals[:, 2] > 0.3))[0]
+
+
+def stands_out(design, normals, at):
+    """How far the design stands out of its surroundings at each point, at four sizes."""
+    some = design[::3]
+    dist, idx = cKDTree(some).query(design[at], min(300, len(some)))
+    height, out = np.einsum("ijk,ik->ij", design[at][:, None] - some[idx], normals[at]), []
+    for size in (0.4, 0.7, 1.1, 1.6):
+        near = dist < size
+        mean = (height * near).sum(1) / np.maximum(near.sum(1), 1)
+        out += [np.maximum(mean, 0), np.minimum(mean, 0)]
+    return np.stack(out, 1)
+
+
+def more_than_expected(design, normals, scan):
+    """Missing material that the crown's own shape does not explain. Returns (missing, extra), in mm.
+
+    A printed and scanned crown is a little rounder than its design: some is "missing" on every cusp and
+    ridge without any grinding. That part is estimated from the crown itself and taken away, together with
+    slow changes over the surface and a scan that is not placed perfectly. What is left is much calmer, so
+    small ground places show. A ground place also has to be really missing, not only more than its surroundings.
+    """
+    at, loss = biting_side(design, normals), missing_here(design, normals, scan)
+    dist, idx = cKDTree(design).query(design, 12)
+    near = np.where((dist < 0.22) & np.isfinite(loss[idx]), loss[idx], 0)
+    count = ((dist < 0.22) & np.isfinite(loss[idx])).sum(1)
+    calm = near.sum(1) / np.maximum(count, 1)
+    some = design[::8]
+    around = cKDTree(some).query(design[at], min(140, len(some)), distance_upper_bound=2.2)[1]
+    rest = calm[at] - np.nanmedian(np.r_[calm[::8], np.nan][around], axis=1)
+    known = np.c_[stands_out(design, normals, at), normals[at], np.cross(design[at], normals[at]), np.ones(len(at))]
+    weight = np.ones(len(at))
+    for _ in range(12):                                             # ground points get little weight
+        fit = np.linalg.lstsq(known * weight[:, None], rest * weight, rcond=None)[0]
+        left = rest - known @ fit
+        weight = 1 / np.sqrt(1 + (left / max(2.5 * 1.48 * np.median(abs(left)), 1e-6)) ** 2)
+    extra = np.full(len(design), np.nan)
+    extra[at] = np.where(count[at] > 0, np.minimum(left, calm[at]), np.nan)
+    return np.where(count > 0, calm, np.nan), extra
+
+
+def small_spots(design, normals, scan, loss, least=EXTRA, smallest=0.2, edge=0.04):
+    """Ground places on the biting side, small ones too. `loss` comes from removed(). Returns (spots, extra)."""
+    missing, extra = more_than_expected(design, normals, scan)
+    hit = np.where(np.nan_to_num(extra) > edge)[0]
+    area, out = np.median(cKDTree(design).query(design, 7)[0][:, 6]) ** 2 * np.pi / 7, []
+    if len(hit):
+        pairs = cKDTree(design[hit]).query_pairs(0.25, output_type="ndarray")
+        part = connected_components(coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), (len(hit),) * 2), directed=False)[1]
+        for k in np.unique(part):
+            i = hit[part == k]
+            if len(i) * area >= smallest and np.sort(extra[i])[-8:].mean() >= least:
+                out.append({"at": np.average(design[i], axis=0, weights=extra[i]), "depth": float(np.quantile(missing[i], 0.95)), "area": float(len(i) * area)})
+    for s in spots(design, loss, normals):                          # a wide place can hide in its own surroundings
+        if s["area"] >= WIDE and all(np.linalg.norm(s["at"] - o["at"]) > 1.5 for o in out):
+            out.append(s)
+            near = np.linalg.norm(design - s["at"], axis=1) < 2.2
+            extra[near] = np.fmax(extra[near], loss[near])
+    return sorted(out, key=lambda s: -s["depth"] * s["area"]), extra
