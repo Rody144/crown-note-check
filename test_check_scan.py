@@ -56,3 +56,13 @@ def test_reads_text_stl_like_binary(tmp_path):
         lines += ["facet normal 0 0 0", "outer loop", *("vertex %f %f %f" % tuple(p) for p in (a, b, c)), "endloop", "endfacet"]
     (tmp_path / "text.stl").write_text("\n".join([*lines, "endsolid"]))
     assert len(check_scan.read_stl(tmp_path / "text.stl")[1]) == 2000
+
+
+def test_stands_the_crown_straight_however_the_file_lies():
+    points, faces = check_scan.read_stl(FILES / "design.stl")
+    points -= points.mean(0)
+    ups = []
+    for k in range(4):
+        turn = check_scan.Rotation.random(random_state=k).as_matrix()
+        ups.append(turn.T @ check_scan.biting_side_up(check_scan.fill(points @ turn.T, faces))[2])
+    assert min(ups[0] @ u for u in ups[1:]) > np.cos(np.radians(5))

@@ -153,14 +153,37 @@ computer and saved in a random position:
 
 | Test | Result |
 |---|---|
-| Untouched crowns wrongly marked | 1 of 32 |
-| Ground places of 2 mm² or more, found | 21 of 22 |
-| Smaller places, found | 1 of 18 |
+| Untouched crowns wrongly marked | 2 of 32 |
+| Ground places of 2 mm² or more, found | 19 of 20 |
+| Smaller places, found | 0 of 20 |
 | Extra false places on 20 ground crowns | 1 |
 | Crown of the other side, or a changed shape, refused (limit set on some of these pairs) | 6 of 6 |
 
 So it finds clear grinding and misses small places. If the design and the scan of a single crown are swapped, the
 page can't always notice.
+
+### Several crowns: is there a repeated mistake?
+
+One ground crown is a repair. The same place on many crowns is something to change in the design. The second tab
+takes 5 to 12 crowns. For each ground crown you give the tooth number and click on its cheek side, and
+`pattern.py` names every place, counts them, and says whether one place comes back more often than chance would
+usually give.
+
+I tested it on the 32 printed crowns, in four groups of eight. The grinding was added on the computer, every file was
+turned to a random position, and the clicks on the cheek side were off by about 10 degrees.
+
+| Test | Result |
+|---|---|
+| Groups with a hidden repeated mistake (6 of 8 crowns), found | 2 of 2 |
+| Groups ground at random, called repeated | 0 of 2 |
+| Places shown that were really ground there | 39 of 41 |
+
+In thousands of made-up groups, about 1 random group in 20 was called repeated. A mistake on 80% of the crowns was
+noticed in about 9 of 10 groups of eight, and one on 60% in about 7 of 10.
+
+This test also showed me a mistake of my own. The first version could look at a crown from an angle that was up to 40 degrees
+off when the file lay in an unusual position, so it gave places the wrong names. Now the crown is set straight on
+its lower edge, which came within 4 degrees of the plane of the teeth beside it in the scan I checked.
 
 ### What this doesn't show
 
@@ -224,7 +247,7 @@ right, and the mistakes were fixed afterwards. Words it does not understand are 
 | `measure.py`, `compare.py` | measuring the crown and comparing it with the note |
 | `picture.py` | the picture of the crown |
 | `grind.py`, `simulate.py`, `build_grind.py` | finding where a crown was ground, and the test for it |
-| `check_scan.py`, `space/` | comparing your own two STL files, and its web page |
+| `check_scan.py`, `pattern.py`, `space/` | comparing your own STL files, finding a repeated place, and the web page |
 | `real_scans/` | the tests on real scans of crowns and teeth |
 | `build_web.py`, `build_queue.py` | preparing the data for the web page |
 | `app.py`, `page.html` | the local page, in Arabic and English |

@@ -15,6 +15,7 @@ from scipy.spatial import cKDTree
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from check_scan import Problem, compare, normals  # noqa: E402
+import several  # noqa: E402
 from texts import TEXTS  # noqa: E402
 
 try:                                                                   # the free Space only starts with one GPU function
@@ -35,6 +36,7 @@ CSS = """
 [dir=rtl] .prose ul { margin: 0; padding: 0 1.2rem 0 0; }
 [dir=rtl] .prose { overflow: hidden; }
 .answer h2 { margin-top: 0; }
+.crown img { cursor: crosshair; }
 """
 
 
@@ -123,10 +125,11 @@ def run_example(kind, lang):
     return run(*EXAMPLES[kind], lang)
 
 
-def translate(lang, last):
+def translate(lang, last, crowns):
     t = TEXTS[lang]
     return (f"# {t['title']}\n\n{t['intro']}\n\n{t['privacy']}", gr.update(label=t["design"]), gr.update(label=t["scan"]), t["go"], t["alone"], t["arch"],
-            t["how"], gr.update(label=t["result"]), words(last[0], lang, last[1]) if last else "", foot(lang))
+            t["how"], gr.update(label=t["result"]), words(last[0], lang, last[1]) if last else "", foot(lang),
+            gr.update(label=t["one_tab"]), gr.update(label=t["many_tab"]), *several.translate(lang, crowns))
 
 
 def foot(lang):
@@ -139,23 +142,28 @@ with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
     last = gr.State()
     language = gr.Radio([("English", "en"), ("العربية", "ar")], value="en", label="Language / اللغة")
     head = gr.Markdown(f"# {T['title']}\n\n{T['intro']}\n\n{T['privacy']}")
-    with gr.Row():
-        with gr.Column():
-            design = gr.File(label=T["design"], file_types=[".stl"], height=130)
-            scan = gr.File(label=T["scan"], file_types=[".stl"], height=130)
-            go = gr.Button(T["go"], variant="primary")
+    with gr.Tabs():
+        with gr.Tab(T["one_tab"]) as one_tab:
             with gr.Row():
-                alone, arch = gr.Button(T["alone"], size="sm"), gr.Button(T["arch"], size="sm")
-        with gr.Column():
-            answer = gr.Markdown(elem_classes="answer")
-            shape = gr.Model3D(label=T["result"], clear_color=(0.98, 0.98, 0.97, 1), camera_position=(90, 25, None), height=430, interactive=False)
-    how = gr.Markdown(T["how"])
+                with gr.Column():
+                    design = gr.File(label=T["design"], file_types=[".stl"], height=130)
+                    scan = gr.File(label=T["scan"], file_types=[".stl"], height=130)
+                    go = gr.Button(T["go"], variant="primary")
+                    with gr.Row():
+                        alone, arch = gr.Button(T["alone"], size="sm"), gr.Button(T["arch"], size="sm")
+                with gr.Column():
+                    answer = gr.Markdown(elem_classes="answer")
+                    shape = gr.Model3D(label=T["result"], clear_color=(0.98, 0.98, 0.97, 1), camera_position=(90, 25, None), height=430, interactive=False)
+            how = gr.Markdown(T["how"])
+        with gr.Tab(T["many_tab"]) as many_tab:
+            crowns, many = several.build(language, paint)
     end = gr.Markdown(foot("en"))
     outputs = [shape, answer, last]
     go.click(run, [design, scan, language], outputs, api_name=False, concurrency_limit=2)
     alone.click(lambda lang: run_example("alone", lang), language, outputs, api_name=False, concurrency_limit=2)
     arch.click(lambda lang: run_example("arch", lang), language, outputs, api_name=False, concurrency_limit=2)
-    language.change(translate, [language, last], [head, design, scan, go, alone, arch, how, shape, answer, end], js="(lang, last) => { (" + SET_DIRECTION + ")(lang); return [lang, last]; }", api_name=False)
+    language.change(translate, [language, last, crowns], [head, design, scan, go, alone, arch, how, shape, answer, end, one_tab, many_tab, *many],
+                    js="(lang, last, crowns) => { (" + SET_DIRECTION + ")(lang); return [lang, last, crowns]; }", api_name=False)
 
 if __name__ == "__main__":
     demo.launch(max_file_size="80mb", show_api=False)

@@ -103,6 +103,16 @@ def visible(points, cloud, d, cell=0.35, slack=0.3):
     return points @ d > nearest[g[:, 0], g[:, 1]] - slack
 
 
+def lower_edge(points, cloud, ways):
+    """Points on the edge of the crown, where the outside meets the hollow inside."""
+    out = np.any([visible(points, cloud, d) for d in ways[::max(1, len(ways) // 60)]], axis=0)
+    near = cKDTree(points[~out]).query(points[out])[0] < 0.25
+    edge = points[out][near]
+    if len(edge) < 50:
+        raise Problem("not_hollow")
+    return edge
+
+
 def biting_side_up(cloud):
     """Turn the design so the hollow side is down: the inside is then hidden from above and from every side."""
     ways, some = sphere(400), cloud[np.random.default_rng(0).choice(len(cloud), min(6000, len(cloud)), replace=False)]
@@ -112,9 +122,11 @@ def biting_side_up(cloud):
         raise Problem("not_hollow")
     up = ways[hidden > hidden.max() - 0.01].mean(0)                    # the middle of all equally good directions
     up /= np.linalg.norm(up)
-    own = np.r_[np.eye(3), -np.eye(3)]                                 # design programs usually export along an axis
-    if (own @ up).max() > 0.85:
-        up = own[(own @ up).argmax()]
+    few = cloud[np.random.default_rng(1).choice(len(cloud), min(40_000, len(cloud)), replace=False)]
+    for _ in range(4):                                                 # then stand it straight on its edge
+        edge = lower_edge(few, cloud, ways[ways @ up >= 0])
+        flat = np.linalg.svd(edge - edge.mean(0), full_matrices=False)[2][2]
+        up = flat * np.sign(flat @ up)
     turn = np.c_[across(up), up].T
     if np.linalg.det(turn) < 0:
         turn[0] *= -1
