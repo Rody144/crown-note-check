@@ -1,6 +1,6 @@
 """Grind a crown on the computer and rescan it with errors, to test grind.py.
 
-There are no real scans of ground crowns in this project. The sizes of the scan errors are guesses.
+The sizes of the scan errors here are guesses. real_scans/ repeats the test on real scans.
 """
 import numpy as np
 from scipy.spatial import cKDTree
@@ -17,10 +17,10 @@ def facet(points, normals, at, depth, rng, reach=1.6):
     """Material taken away when a flat facet is cut at point number `at`."""
     n = normals[at] + rng.normal(0, 0.12, 3)
     n /= np.linalg.norm(n)
-    near = np.linalg.norm(points - points[at], axis=1) < reach
+    near = (np.linalg.norm(points - points[at], axis=1) < reach) & (normals @ n > 0.3)
     height = (points - points[at]) @ n
     level = height[near].max() - depth
-    return np.where(near & (normals @ n > 0.3), np.maximum(height - level, 0), 0)
+    return np.where(near, np.maximum(height - level, 0), 0)
 
 
 def rescan(points, normals, rng, noise=0.012):

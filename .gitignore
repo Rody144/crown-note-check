@@ -5,3 +5,4 @@ __pycache__/
 *.stl
 review/
 .pytest_cache/
+data/

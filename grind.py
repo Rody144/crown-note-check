@@ -10,7 +10,7 @@ from scipy.spatial import cKDTree
 
 from measure import patch_normals
 
-LEAST = 0.06          # mm, less than this is treated as scan noise
+LEAST = 0.10          # mm, less than this is treated as noise. Chosen on real scans of printed crowns, see real_scans/
 SMALLEST = 0.3        # mm2, smaller spots are ignored
 
 
@@ -43,9 +43,9 @@ def align(scan, design, normals, rounds=40, keep=0.7):
     return moved
 
 
-def removed(design, normals, scan, reach=0.35):
+def removed(design, normals, scan, reach=0.35, far=0.9):
     """How much is missing at each design point, in mm. NaN where the scan has no data."""
-    dist, idx = cKDTree(scan).query(design, 8, distance_upper_bound=0.9)
+    dist, idx = cKDTree(scan).query(design, 8, distance_upper_bound=far)
     seen = np.isfinite(dist)
     offset = np.einsum("ijk,ik->ij", np.r_[scan, [[0, 0, 0]]][idx] - design[:, None], normals)
     side = np.sqrt(np.maximum(np.where(seen, dist, np.inf) ** 2 - offset ** 2, 0))

@@ -98,24 +98,49 @@ lab counts it as a success and may repeat the mistake. If the crown is scanned a
 compares that scan with the design and shows where material is missing. Over many crowns this can show a
 place that should be designed lower.
 
-There are no real scans of ground crowns in this project, so this was tested on real crown shapes that were
-ground on the computer (`simulate.py`), with scan errors added. I set the method on 10 crowns and then
-tested it once on 20 others:
+### Tested on real scans
 
-| Test on 20 crowns | Result |
-|---|---|
-| Ground places of 0.5 mm² or more | 37 of 37 found |
-| Smaller places | 4 of 23 found |
-| Untouched crowns wrongly marked as ground | 3 of 20 |
-| Position | about 0.06 mm off |
-| Depth | read about 0.03 mm too shallow |
+My first version was set on crowns ground on the computer, with scan errors that I guessed. Then I tried it on
+real scans, and it marked 16 of 32 crowns that nobody had ground. Real printing and scanning errors were larger
+than my guess. I raised the limit from 0.06 to 0.10 mm.
 
-On the web page, eight crowns were ground on the computer with one repeated mistake hidden in them on
-purpose. The page shows only what the tool found.
+**32 printed crowns.** Each crown was printed and scanned by [He et al.](https://figshare.com/articles/dataset/34067511),
+who also share the designs. I chose the limit on 16 crowns and checked it on the other 16. The crowns and scans
+are real. The grinding was still added on the computer.
 
-This shows that the method can work, not where dentists really grind. The size of the scan errors is a
-guess. It also needs a scan after the crown is fitted, which not every clinic takes. Small studies have
-measured grinding this way before; the part added here is counting it over many crowns.
+| Check on 16 printed crowns | Limit 0.06 mm | Limit 0.10 mm |
+|---|---|---|
+| Untouched crowns wrongly marked | 7 | **0** |
+| Ground places of 0.5 mm² or more, found | 60 of 65 | 48 of 65 |
+| Smaller places, found | 2 of 31 | 1 of 31 |
+| Extra false places on the ground crowns | 49 | 2 |
+
+The price is clear: it now misses light or small grinding, but a marked place can be trusted more.
+
+**8 real teeth, three years apart.** [Towle et al.](https://zenodo.org/records/11801183) scanned models of baboon
+teeth made in 1999 and 2002 and [measured the wear](https://doi.org/10.7717/peerj.17614). I compared the same
+second molars:
+
+![Teeth of two animals in 1999 and 2002, with the worn places in red](docs/real_teeth.jpg)
+
+- The amount of material lost followed their values (correlation 0.93 on 8 teeth).
+- The deepest point did not agree with theirs, so I don't trust single depth values on worn teeth.
+- Red on the gums is not wear. The models differ there.
+
+To repeat these tests, download the scans as described in `real_scans/crowns.py` and `real_scans/teeth.py`.
+
+### The example on the web page
+
+Eight crowns were ground on the computer with one repeated mistake hidden in them on purpose. The page shows
+only what the tool found. On 20 other crowns ground the same way, with the 0.10 mm limit, it found 32 of 37
+places of 0.5 mm² or more and none of 23 smaller ones, and marked none of the 20 untouched crowns.
+
+### What this doesn't show
+
+I had no scans of crowns ground by a dentist, so this doesn't show where dentists really grind. All 32 printed
+crowns have nearly the same shape. The method also needs a scan after the crown is fitted, which not every
+clinic takes. Small studies have measured grinding this way before; the part added here is counting it over
+many crowns.
 
 ## Limits
 
@@ -172,6 +197,7 @@ right, and the mistakes were fixed afterwards. Words it does not understand are 
 | `measure.py`, `compare.py` | measuring the crown and comparing it with the note |
 | `picture.py` | the picture of the crown |
 | `grind.py`, `simulate.py`, `build_grind.py` | finding where a crown was ground, and the test for it |
+| `real_scans/` | the tests on real scans of crowns and teeth |
 | `build_web.py`, `build_queue.py` | preparing the data for the web page |
 | `app.py`, `page.html` | the local page, in Arabic and English |
 | `notes*.json`, `score.py` | the made-up notes with answers, and the scoring |
