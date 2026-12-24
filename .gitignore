@@ -3,6 +3,7 @@ __pycache__/
 *.zip
 *.dcm
 *.stl
+!space/examples/*.stl
 review/
 .pytest_cache/
 data/

@@ -135,6 +135,29 @@ Eight crowns were ground on the computer with one repeated mistake hidden in the
 only what the tool found. On 20 other crowns ground the same way, with the 0.10 mm limit, it found 32 of 37
 places of 0.5 mm² or more and none of 23 smaller ones, and marked none of the 20 untouched crowns.
 
+### Try it with your own files
+
+`space/app.py` is a small web page: upload the design of a crown and a later scan, both as STL, and see in 3D where
+material is missing. The files can lie in any position, and the scan can also show the teeth beside the crown.
+`check_scan.py` lines them up and refuses files that don't belong together. To run it on your computer:
+
+    pip install -r space/requirements.txt
+    python space/app.py
+
+I tested the whole path, from file to answer, on the same printed crowns. The scan files were ground on the
+computer and saved in a random position:
+
+| Test | Result |
+|---|---|
+| Untouched crowns wrongly marked | 1 of 32 |
+| Ground places of 2 mm² or more, found | 21 of 22 |
+| Smaller places, found | 1 of 18 |
+| Extra false places on 20 ground crowns | 1 |
+| Crown of the other side, or a changed shape, refused (limit set on some of these pairs) | 6 of 6 |
+
+So it finds clear grinding and misses small places. If the design and the scan of a single crown are swapped, the
+page can't always notice.
+
 ### What this doesn't show
 
 I had no scans of crowns ground by a dentist, so this doesn't show where dentists really grind. All 32 printed
@@ -197,6 +220,7 @@ right, and the mistakes were fixed afterwards. Words it does not understand are 
 | `measure.py`, `compare.py` | measuring the crown and comparing it with the note |
 | `picture.py` | the picture of the crown |
 | `grind.py`, `simulate.py`, `build_grind.py` | finding where a crown was ground, and the test for it |
+| `check_scan.py`, `space/` | comparing your own two STL files, and its web page |
 | `real_scans/` | the tests on real scans of crowns and teeth |
 | `build_web.py`, `build_queue.py` | preparing the data for the web page |
 | `app.py`, `page.html` | the local page, in Arabic and English |

@@ -1,0 +1,161 @@
+"""Web page: upload a crown design and a later scan, see where the crown was ground.
+
+Run it on this computer:  python space/app.py
+"""
+import json
+import struct
+import sys
+import tempfile
+from pathlib import Path
+
+import gradio as gr
+import numpy as np
+from scipy.spatial import cKDTree
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from check_scan import Problem, compare, normals  # noqa: E402
+from texts import TEXTS  # noqa: E402
+
+try:                                                                   # the free Space only starts with one GPU function
+    import spaces
+
+    @spaces.GPU
+    def _gpu_placeholder():
+        pass
+except ImportError:
+    pass
+
+CREAM, RED = np.array([0.62, 0.46, 0.21]), np.array([0.55, 0.01, 0.01])   # linear light, as glTF wants
+EXAMPLES = {k: (str(HERE / "examples/design.stl"), str(HERE / f"examples/scan_{k}.stl")) for k in ("alone", "arch")}
+SET_DIRECTION = "(lang) => { document.querySelector('.gradio-container').dir = lang === 'ar' ? 'rtl' : 'ltr'; return lang; }"
+CSS = """
+[dir=rtl] .prose, [dir=rtl] .prose *, [dir=rtl] label { direction: rtl; text-align: right; }
+[dir=rtl] label { gap: 0.4rem; }
+[dir=rtl] .prose ul { margin: 0; padding: 0 1.2rem 0 0; }
+[dir=rtl] .prose { overflow: hidden; }
+.answer h2 { margin-top: 0; }
+"""
+
+
+def save_glb(points, faces, colour):
+    """A small 3D file with a colour at every point. glTF uses y for up."""
+    p = points[:, [0, 2, 1]] * [1, 1, -1]
+    n = normals(points, faces)[:, [0, 2, 1]] * [1, 1, -1]
+    parts = [p.astype("<f4"), n.astype("<f4"), np.c_[colour, np.ones(len(p))].astype("<f4"), faces.reshape(-1).astype("<u4")]
+    views, start = [], 0
+    for k, a in enumerate(parts):
+        views.append({"buffer": 0, "byteOffset": start, "byteLength": a.nbytes, "target": 34963 if k == 3 else 34962})
+        start += a.nbytes
+    info = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0}],
+            "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2}, "indices": 3, "material": 0}]}],
+            "materials": [{"pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 0.75}, "doubleSided": True}],
+            "buffers": [{"byteLength": start}], "bufferViews": views,
+            "accessors": [{"bufferView": 0, "componentType": 5126, "count": len(p), "type": "VEC3", "min": p.min(0).tolist(), "max": p.max(0).tolist()},
+                          {"bufferView": 1, "componentType": 5126, "count": len(p), "type": "VEC3"},
+                          {"bufferView": 2, "componentType": 5126, "count": len(p), "type": "VEC4"},
+                          {"bufferView": 3, "componentType": 5125, "count": faces.size, "type": "SCALAR"}]}
+    text = json.dumps(info).encode()
+    text += b" " * (-len(text) % 4)
+    body = b"".join(a.tobytes() for a in parts)
+    folder = Path(shape.GRADIO_CACHE)                                  # deleted together with the uploads
+    folder.mkdir(parents=True, exist_ok=True)
+    path = Path(tempfile.mkdtemp(dir=folder)) / "crown.glb"
+    path.write_bytes(struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(body)) + struct.pack("<I4s", len(text), b"JSON") + text
+                     + struct.pack("<I4s", len(body), b"BIN\0") + body)
+    return str(path)
+
+
+def grooves(points, faces):
+    """Darker in the grooves and lighter on the ridges, so the shape is easy to see in any light."""
+    some = points[::max(1, len(points) // 20000)]
+    dist, near = cKDTree(some).query(points, 60, distance_upper_bound=0.9)
+    there = np.isfinite(dist)
+    around = np.where(there[..., None], some[np.where(there, near, 0)], 0).sum(1) / np.maximum(there.sum(1), 1)[:, None]
+    deep = np.einsum("ij,ij->i", around - points, normals(points, faces))
+    return np.clip(1 - 5 * deep, 0.35, 1.25)[:, None]
+
+
+def paint(result):
+    """Cream crown, red where a found place is. Only places the tool reports are coloured."""
+    points, compared, loss = result["points"], result["compared"], np.nan_to_num(result["loss"])
+    dist, near = cKDTree(points[compared]).query(points)
+    value = np.where(dist < 0.3, loss[near], 0)
+    at = np.array([s["at"] for s in result["spots"]]).reshape(-1, 3)
+    close = np.linalg.norm(points[:, None] - at[None], axis=2).min(1) < 2.2 if len(at) else np.zeros(len(points), bool)
+    share = np.where(close, np.clip((value - 0.05) / 0.12, 0, 1), 0)[:, None]
+    return np.clip((CREAM * (1 - share) + RED * share) * grooves(points, result["faces"]), 0, 1)
+
+
+def words(result, lang, example):
+    t = TEXTS[lang]
+    if "problem" in result:
+        return f"## ⚠️ {t['problems'][result['problem']]}"
+    depths = result["depths"]
+    title = t["found"].get(len(depths), t["found"]["many"]).format(n=len(depths)) if depths else t["none"]
+    lines = [f"## {title}", *(f"- {t['place'].format(i=i, mm=mm)}" for i, mm in enumerate(depths, 1))]
+    if not depths:
+        lines.append(t["none_info"])
+    lines += ["", t["check"].format(share=100 * result["close"])]
+    if example:
+        lines += ["", f"*{t['example']}*"]
+    return "\n".join(lines)
+
+
+def run(design, scan, lang):
+    example = any((design, scan) == pair for pair in EXAMPLES.values())
+    if not design or not scan:
+        answer, picture = {"problem": "missing"}, None
+    else:
+        try:
+            found = compare(design, scan)
+            answer = {"depths": [s["depth"] for s in found["spots"]], "close": found["close"]}
+            picture = save_glb(found["points"], found["faces"], paint(found))
+        except Problem as problem:
+            answer, picture = {"problem": str(problem)}, None
+        except Exception as error:                                     # a broken file must not show a technical message
+            print("failed:", type(error).__name__, error)
+            answer, picture = {"problem": "other"}, None
+    return picture, words(answer, lang, example), (answer, example)
+
+
+def run_example(kind, lang):
+    return run(*EXAMPLES[kind], lang)
+
+
+def translate(lang, last):
+    t = TEXTS[lang]
+    return (f"# {t['title']}\n\n{t['intro']}\n\n{t['privacy']}", gr.update(label=t["design"]), gr.update(label=t["scan"]), t["go"], t["alone"], t["arch"],
+            t["how"], gr.update(label=t["result"]), words(last[0], lang, last[1]) if last else "", foot(lang))
+
+
+def foot(lang):
+    t = TEXTS[lang]
+    return f"{t['note']} [{t['code']}](https://github.com/Rody144/crown-note-check)"
+
+
+T = TEXTS["en"]
+with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
+    last = gr.State()
+    language = gr.Radio([("English", "en"), ("العربية", "ar")], value="en", label="Language / اللغة")
+    head = gr.Markdown(f"# {T['title']}\n\n{T['intro']}\n\n{T['privacy']}")
+    with gr.Row():
+        with gr.Column():
+            design = gr.File(label=T["design"], file_types=[".stl"], height=130)
+            scan = gr.File(label=T["scan"], file_types=[".stl"], height=130)
+            go = gr.Button(T["go"], variant="primary")
+            with gr.Row():
+                alone, arch = gr.Button(T["alone"], size="sm"), gr.Button(T["arch"], size="sm")
+        with gr.Column():
+            answer = gr.Markdown(elem_classes="answer")
+            shape = gr.Model3D(label=T["result"], clear_color=(0.98, 0.98, 0.97, 1), camera_position=(90, 25, None), height=430, interactive=False)
+    how = gr.Markdown(T["how"])
+    end = gr.Markdown(foot("en"))
+    outputs = [shape, answer, last]
+    go.click(run, [design, scan, language], outputs, api_name=False, concurrency_limit=2)
+    alone.click(lambda lang: run_example("alone", lang), language, outputs, api_name=False, concurrency_limit=2)
+    arch.click(lambda lang: run_example("arch", lang), language, outputs, api_name=False, concurrency_limit=2)
+    language.change(translate, [language, last], [head, design, scan, go, alone, arch, how, shape, answer, end], js="(lang, last) => { (" + SET_DIRECTION + ")(lang); return [lang, last]; }", api_name=False)
+
+if __name__ == "__main__":
+    demo.launch(max_file_size="80mb", show_api=False)
