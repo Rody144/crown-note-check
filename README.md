@@ -91,6 +91,32 @@ crowns with nine made-up notes, sorted by what needs attention first.
 Opening a crown shows where on it each problem is: thin areas in red, and rings at the contacts and at the
 closest bite spot. "Not met" comes from the made-up notes and says nothing about the original work.
 
+## After the dentist: where was the crown ground?
+
+A crown can arrive a little too high. The dentist grinds it in the mouth and doesn't send it back, so the
+lab counts it as a success and may repeat the mistake. If the crown is scanned again later, `grind.py`
+compares that scan with the design and shows where material is missing. Over many crowns this can show a
+place that should be designed lower.
+
+There are no real scans of ground crowns in this project, so this was tested on real crown shapes that were
+ground on the computer (`simulate.py`), with scan errors added. I set the method on 10 crowns and then
+tested it once on 20 others:
+
+| Test on 20 crowns | Result |
+|---|---|
+| Ground places of 0.5 mm² or more | 37 of 37 found |
+| Smaller places | 4 of 23 found |
+| Untouched crowns wrongly marked as ground | 3 of 20 |
+| Position | about 0.06 mm off |
+| Depth | read about 0.03 mm too shallow |
+
+On the web page, eight crowns were ground on the computer with one repeated mistake hidden in them on
+purpose. The page shows only what the tool found.
+
+This shows that the method can work, not where dentists really grind. The size of the scan errors is a
+guess. It also needs a scan after the crown is fitted, which not every clinic takes. Small studies have
+measured grinding this way before; the part added here is counting it over many crowns.
+
 ## Limits
 
 - The notes are made up, some of them modelled on wording that dental labs publish. No real
@@ -145,6 +171,7 @@ right, and the mistakes were fixed afterwards. Words it does not understand are 
 | `read_note.py`, `rules.py` | reading the note and checking the answer |
 | `measure.py`, `compare.py` | measuring the crown and comparing it with the note |
 | `picture.py` | the picture of the crown |
+| `grind.py`, `simulate.py`, `build_grind.py` | finding where a crown was ground, and the test for it |
 | `build_web.py`, `build_queue.py` | preparing the data for the web page |
 | `app.py`, `page.html` | the local page, in Arabic and English |
 | `notes*.json`, `score.py` | the made-up notes with answers, and the scoring |

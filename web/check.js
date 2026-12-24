@@ -22,5 +22,8 @@ for (const q of QUEUE) {
   if (q.crowns.length !== 1 || q.crowns[0].tooth !== q.measured.tooth) console.log(`  list ${q.id}: tooth does not match`);
   if (!fs.existsSync(path.join(__dirname, "queue", q.id + ".jpg"))) console.log(`  list ${q.id}: picture missing`);
 }
+const GROUND = new Function(fs.readFileSync(path.join(__dirname, "ground.js"), "utf8") + "return GROUND")();
+for (const g of GROUND) for (const k of ["before", "after"]) if (!fs.existsSync(path.join(__dirname, "ground", `${g.id}-${k}.jpg`))) console.log(`  ground ${g.id}: picture missing`);
+console.log(`ground crowns: ${GROUND.length}, front cheek side: ${GROUND.filter((g) => g.spots.some((s) => s.zone === "front-cheek")).length}`);
 console.log(`review list: ${QUEUE.length} crowns`);
 console.log(`verdicts equal to compare.py: ${same}/${total}`);
