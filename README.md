@@ -102,6 +102,28 @@ Very small places are still missed, and there are slightly more false places on 
 single crown are swapped, the page can't always notice. The tables above this section, and the example on the first web page,
 use the first version.
 
+### Does it work on other teeth?
+
+All the printed crowns above have nearly the same shape. So I also tried the whole path on 34 other crown designs, molars and
+premolars. The files are not shared here. In this test the scans were made on the computer too, with rounding, bending
+and noise, and saved in a random position. For 30 of the crowns I also had the real teeth beside them.
+
+| Test | Crown alone | Crown between its own neighbours |
+|---|---|---|
+| Crowns with an answer | 34 of 34 | 30 of 30 |
+| Ground places of 1 mm² or more, found | 57 of 57 | 43 of 43 |
+| Places of 0.5 to 1 mm², found | 3 of 4 | 6 of 8 |
+| Places smaller than 0.5 mm², found | 2 of 7 | 3 of 9 |
+| Untouched crowns wrongly marked | 0 of 34 | 0 of 30 |
+| Extra false places on the ground crowns | 2 | 0 |
+
+Four scans of a whole jaw worked as well. Then I tried bad files on purpose. A hole in the scan and a noisy scan were no
+problem on 7 crowns each. Designs exported with very large triangles made the tool stop on 5 of 7 crowns. That is
+fixed now, and 14 of 14 give an answer.
+
+These scans are cleaner than real ones, so the first table says more about real scanning. Front teeth and bridges are
+not tested.
+
 ### If the crown is made again: a changed design
 
 Crowns break, or are made a second time. If the lab uses the old design again, the new crown may need the same grinding again. So the

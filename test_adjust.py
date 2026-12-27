@@ -43,6 +43,25 @@ def test_exact_on_a_slope():
     assert way[0] == pytest.approx(0.2, abs=0.01)
 
 
+def test_points_without_a_direction_borrow_one():
+    """Low-detail files can have folded spots where the triangles cancel out."""
+    p = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0.1, 0.1, 0], [1.1, 0.1, 0], [0.1, 1.1, 0]], float)
+    n = check_scan.normals(p, np.array([[0, 1, 2], [3, 4, 5], [3, 5, 4]]))
+    assert np.allclose(n, [0, 0, 1])
+
+
+def test_low_detail_design(tmp_path):
+    """A design exported with large triangles, about 0.5 mm, still gives an answer and a changed design."""
+    points, faces = check_scan.read_stl(FILES / "design.stl")
+    cell = np.unique((points / 0.5).round().astype(int), axis=0, return_inverse=True)[1].reshape(-1)
+    points = np.stack([np.bincount(cell, points[:, k]) / np.bincount(cell) for k in range(3)], 1)
+    faces = cell[faces]
+    faces = faces[(faces[:, 0] != faces[:, 1]) & (faces[:, 1] != faces[:, 2]) & (faces[:, 2] != faces[:, 0])]
+    (tmp_path / "low.stl").write_bytes(adjust.stl(points, faces))
+    result = check_scan.compare(tmp_path / "low.stl", FILES / "several" / "7_scan.stl")
+    assert len(result["spots"]) == 2 and np.isfinite(adjust.propose(result)["points"]).all()
+
+
 def test_no_grinding_no_change():
     assert adjust.lowering(np.zeros((5, 3)), np.ones(5), np.ones(5), []).max() == 0
 

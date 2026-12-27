@@ -51,7 +51,12 @@ def normals(points, faces):
     cross, out = np.cross(b - a, c - a), np.zeros_like(points)
     for k in range(3):
         np.add.at(out, faces[:, k], cross)
-    return out / np.maximum(np.linalg.norm(out, axis=1), 1e-12)[:, None]
+    length = np.linalg.norm(out, axis=1)
+    flat = length > 1e-9                                               # a folded spot in a low-detail file has no direction of its own
+    out[flat] /= length[flat][:, None]
+    if flat.any() and not flat.all():
+        out[~flat] = out[flat][cKDTree(points[flat]).query(points[~flat])[1]]
+    return out
 
 
 def refine(points, faces, longest=0.4):

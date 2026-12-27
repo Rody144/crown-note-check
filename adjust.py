@@ -22,7 +22,7 @@ def exact(design, normals, scan, missing, at, rounds=2):
         m = np.stack([np.ones_like(x), x, y], 2)
         left = np.einsum("ijk,ij,ijl->ikl", m, w, m) + np.diag([1e-9, 1e-3, 1e-3])
         way = -np.linalg.solve(left, np.einsum("ijk,ij,ij->ik", m, w, h)[..., None])[:, 0, 0]
-    return way
+    return np.where(np.isfinite(way), way, 0)
 
 
 def lowering(design, missing, extra, spots, start=0.02, full=0.06):
