@@ -1,97 +1,27 @@
 # Crown note check
 
-Is this crown what the dentist asked for?
+A dentist sometimes grinds a finished crown to make it fit. **Where was it ground, was the bite the reason, and what
+should change in the design?**
 
-**Try it in your browser:** [huggingface.co/spaces/Rody144/crown-note-check](https://huggingface.co/spaces/Rody144/crown-note-check), in English or Arabic.
+**Try it in your browser, a finished example is already open:** [huggingface.co/spaces/Rody144/crown-grinding-check](https://huggingface.co/spaces/Rody144/crown-grinding-check) (English and Arabic)
 
-**Was a crown ground after it was made?** Compare your own two files: [huggingface.co/spaces/Rody144/crown-grinding-check](https://huggingface.co/spaces/Rody144/crown-grinding-check)
+<img src="docs/ground.png" width="420" alt="A crown in 3D with two ground places in red. The bite explains the first place, but not the second.">
 
-A dentist's note to the lab is often short, vague or missing something. This tool reads the note,
-lists what was asked for, points out what needs a question, and then checks a finished crown
-design against it.
+You give it the design of a crown and a later scan, both as STL. It answers four questions:
 
-![The page: a note, a summary and the measured crown](docs/page.png)
-
-## The idea
-
-1. The dentist sends a note with the case: "light contact, 0.3 mm clearance, minimum thickness 1.5 mm".
-2. The designer makes the crown.
-3. The tool puts the two side by side and says what matches, what doesn't, and what to ask the dentist.
-
-In real work each case has its own note and its own crown. In the demo you choose the note, and the
-crown stays the same, so you can see how the answer changes with what the dentist asked for.
-
-| Result | What it means for the designer |
+| Question | How well it works |
 |---|---|
-| Met | the crown is as requested |
-| Not met | it differs from the request, so check it |
-| The designer decides | the request is a word such as "light", with no number |
-| Unclear | ask the dentist before going on |
-| Not written | the note says nothing about it |
+| **Where** was it ground, and how much? | [50 of 50 places](#try-it-with-your-own-files) of 1 mm² or more found, 1 of 40 untouched scans wrongly marked |
+| Does **the bite** explain it? | [right for 95 of 104 places](#was-the-bite-the-reason) ground because of a high bite, wrong for 3, "can't say" for 6 |
+| How could **the design change** if the crown is made again? | [about 90% of the ground volume](#if-the-crown-is-made-again-a-changed-design) already taken away in the changed design |
+| Is the **same mistake repeated** over several crowns? | [2 of 2 hidden habits found](#several-crowns-is-there-a-repeated-mistake) in groups of eight crowns, 0 of 2 random groups wrongly called a habit |
 
-## What it does
+**What these numbers are not:** the grinding was always added on the computer, on scans of real printed crowns or on real
+crown designs. Some of the crowns behind the first row were also used to set the limits. The tool hasn't been tested on
+crowns ground by a dentist yet. It measures with plain geometry, without a trained model.
 
-1. **Reads the note.** A language model running on the same computer fills in three items for each
-   crown: side contacts, bite clearance and minimum thickness.
-2. **Checks the reading.** Plain rules go over every answer. The words have to be in the note, the
-   number has to be in the note, and wording such as "a bit low" or "same as last time" becomes
-   *unclear: ask the dentist*. I added this because the model on its own never said "unclear".
-3. **Measures the crown.** Ordinary geometry, no AI: the gap to the opposing teeth, the gap or overlap
-   with each neighbour, and the thinnest part of the biting surface.
-4. **Compares.** Each request is shown as met, not met, or left to the designer. "Light contact" has no
-   agreed number, so the tool shows the measurement and does not decide.
-
-## How well it works so far
-
-| Test | Model alone | With the rules |
-|---|---|---|
-| 10 new notes | 21 of 30 | 28 of 30 |
-| 6 more new notes, some in microns | 14 of 18 | 16 of 18 |
-
-These are the first results on notes the rules had not been adjusted to. The mistakes were used to
-improve the rules afterwards, so running the tests today gives higher numbers.
-
-The measurements are tested on shapes of known size and come within 0.02 mm for gaps and 0.05 mm for
-thickness.
-
-I also measured 30 real crowns with a second method and compared the two:
-
-| Measurement | Both methods within 0.05 mm |
-|---|---|
-| Bite clearance | 28 of 29 |
-| Side contacts | 33 of 48 |
-| Thickness of the biting surface | 26 of 30, and all within 0.07 mm |
-
-Bite clearance is steady. Side contacts are less so, often on the distal side.
-The two methods share the same scans and the same choice of neighbouring teeth, so this is a consistency
-check and not proof.
-
-One distance could be checked against the design program itself. The case files keep the cement gap the
-program was set to, which is the small space between the inside of the crown and the prepared tooth. I
-measured that gap on the same 30 crowns. The result was within 0.01 mm of the setting on 26 of them and
-within 0.02 mm on all 30. All 30 used the same setting. This supports the way distances are measured. It
-does not check the bite and side contact numbers themselves.
-
-Thickness gave some impossible results at first, because a deep groove on the outside could be taken for
-the inside of the crown. The tool now uses the prepared tooth to tell the two apart. After the fix, 25 of
-the 30 crowns were at or above the minimum thickness set in the program, and the other 5 were up to
-0.12 mm below it. The program allows a designer to go below that minimum, so those 5 may be real.
-
-When a number looks very unlikely, the page says so and gives no verdict, but it may not catch every
-mistake.
-
-## From one crown to a list
-
-A designer or a reviewer has many crowns to look at, not one. The web page also has a review list: nine
-crowns with nine made-up notes, sorted by what needs attention first.
-
-1. Ask the dentist first: something is unclear, or the note says nothing.
-2. Check the design: a request is not met.
-3. The designer decides: the request is a word with no number.
-4. Matches the note.
-
-Opening a crown shows where on it each problem is: thin areas in red, and rings at the contacts and at the
-closest bite spot. "Not met" comes from the made-up notes and says nothing about the original work.
+The project began with a different question, [is this crown what the dentist asked for?](#the-first-part-is-this-crown-what-the-dentist-asked-for),
+where a language model reads the dentist's note and plain rules check its answer.
 
 ## After the dentist: where was the crown ground?
 
@@ -248,6 +178,97 @@ I had no scans of crowns ground by a dentist, so this doesn't show where dentist
 crowns have nearly the same shape. The method also needs a scan after the crown is fitted, which not every
 clinic takes. Small studies have measured grinding this way before; the part added here is counting it over
 many crowns.
+
+## The first part: is this crown what the dentist asked for?
+
+**Try it:** [huggingface.co/spaces/Rody144/crown-note-check](https://huggingface.co/spaces/Rody144/crown-note-check)
+
+A dentist's note to the lab is often short, vague or missing something. This tool reads the note,
+lists what was asked for, points out what needs a question, and then checks a finished crown
+design against it.
+
+![The page: a note, a summary and the measured crown](docs/page.png)
+
+### The idea
+
+1. The dentist sends a note with the case: "light contact, 0.3 mm clearance, minimum thickness 1.5 mm".
+2. The designer makes the crown.
+3. The tool puts the two side by side and says what matches, what doesn't, and what to ask the dentist.
+
+In real work each case has its own note and its own crown. In the demo you choose the note, and the
+crown stays the same, so you can see how the answer changes with what the dentist asked for.
+
+| Result | What it means for the designer |
+|---|---|
+| Met | the crown is as requested |
+| Not met | it differs from the request, so check it |
+| The designer decides | the request is a word such as "light", with no number |
+| Unclear | ask the dentist before going on |
+| Not written | the note says nothing about it |
+
+### What it does
+
+1. **Reads the note.** A language model running on the same computer fills in three items for each
+   crown: side contacts, bite clearance and minimum thickness.
+2. **Checks the reading.** Plain rules go over every answer. The words have to be in the note, the
+   number has to be in the note, and wording such as "a bit low" or "same as last time" becomes
+   *unclear: ask the dentist*. I added this because the model on its own never said "unclear".
+3. **Measures the crown.** Ordinary geometry, no AI: the gap to the opposing teeth, the gap or overlap
+   with each neighbour, and the thinnest part of the biting surface.
+4. **Compares.** Each request is shown as met, not met, or left to the designer. "Light contact" has no
+   agreed number, so the tool shows the measurement and does not decide.
+
+### How well it works so far
+
+| Test | Model alone | With the rules |
+|---|---|---|
+| 10 new notes | 21 of 30 | 28 of 30 |
+| 6 more new notes, some in microns | 14 of 18 | 16 of 18 |
+
+These are the first results on notes the rules had not been adjusted to. The mistakes were used to
+improve the rules afterwards, so running the tests today gives higher numbers.
+
+The measurements are tested on shapes of known size and come within 0.02 mm for gaps and 0.05 mm for
+thickness.
+
+I also measured 30 real crowns with a second method and compared the two:
+
+| Measurement | Both methods within 0.05 mm |
+|---|---|
+| Bite clearance | 28 of 29 |
+| Side contacts | 33 of 48 |
+| Thickness of the biting surface | 26 of 30, and all within 0.07 mm |
+
+Bite clearance is steady. Side contacts are less so, often on the distal side.
+The two methods share the same scans and the same choice of neighbouring teeth, so this is a consistency
+check and not proof.
+
+One distance could be checked against the design program itself. The case files keep the cement gap the
+program was set to, which is the small space between the inside of the crown and the prepared tooth. I
+measured that gap on the same 30 crowns. The result was within 0.01 mm of the setting on 26 of them and
+within 0.02 mm on all 30. All 30 used the same setting. This supports the way distances are measured. It
+does not check the bite and side contact numbers themselves.
+
+Thickness gave some impossible results at first, because a deep groove on the outside could be taken for
+the inside of the crown. The tool now uses the prepared tooth to tell the two apart. After the fix, 25 of
+the 30 crowns were at or above the minimum thickness set in the program, and the other 5 were up to
+0.12 mm below it. The program allows a designer to go below that minimum, so those 5 may be real.
+
+When a number looks very unlikely, the page says so and gives no verdict, but it may not catch every
+mistake.
+
+### From one crown to a list
+
+A designer or a reviewer has many crowns to look at, not one. The web page also has a review list: nine
+crowns with nine made-up notes, sorted by what needs attention first.
+
+1. Ask the dentist first: something is unclear, or the note says nothing.
+2. Check the design: a request is not met.
+3. The designer decides: the request is a word with no number.
+4. Matches the note.
+
+Opening a crown shows where on it each problem is: thin areas in red, and rings at the contacts and at the
+closest bite spot. "Not met" comes from the made-up notes and says nothing about the original work.
 
 ## Limits
 

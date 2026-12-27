@@ -7,3 +7,4 @@ __pycache__/
 review/
 .pytest_cache/
 data/
+!space/examples/ready/*.glb

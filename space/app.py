@@ -32,6 +32,7 @@ except ImportError:
 CREAM, RED = np.array([0.62, 0.46, 0.21]), np.array([0.55, 0.01, 0.01])   # linear light, as glTF wants
 EXAMPLES = {k: (str(HERE / "examples/design.stl"), str(HERE / f"examples/scan_{k}.stl")) for k in ("alone", "arch")}
 OPPOSING = str(HERE / "examples/opposing_made_up.stl")
+READY = HERE / "examples" / "ready"                                    # the finished example the page opens with, made by space/make_ready.py
 SET_DIRECTION = "(lang) => { document.querySelector('.gradio-container').dir = lang === 'ar' ? 'rtl' : 'ltr'; return lang; }"
 CSS = """
 [dir=rtl] .prose, [dir=rtl] .prose *, [dir=rtl] label { direction: rtl; text-align: right; }
@@ -40,6 +41,7 @@ CSS = """
 [dir=rtl] .prose { overflow: hidden; }
 .answer h2 { margin-top: 0; }
 .crown img { cursor: crosshair; }
+@media (max-width: 700px) { .result { order: -1; } }
 """
 
 
@@ -131,7 +133,7 @@ def words(result, lang, example):
         return f"## ⚠️ {t['problems'][result['problem']]}"
     depths = result["depths"]
     title = t["found"].get(len(depths), t["found"]["many"]).format(n=len(depths)) if depths else t["none"]
-    lines = [f"## {title}", *(f"- {t['place'].format(i=i, mm=mm)}" for i, mm in enumerate(depths, 1))]
+    lines = [f"## {t['for_example'] + title[:1].lower() + title[1:] if example else title}", *(f"- {t['place'].format(i=i, mm=mm)}" for i, mm in enumerate(depths, 1))]
     if not depths:
         lines.append(t["none_info"])
     lines += ["", t["check"].format(share=100 * result["close"])]
@@ -184,7 +186,7 @@ def run_example(kind, lang, least):
 
 def translate(lang, last, crowns, least):
     t = TEXTS[lang]
-    return (f"# {t['title']}\n\n{t['intro']}\n\n{t['privacy']}", gr.update(label=t["design"]), gr.update(label=t["scan"]), t["go"], t["alone"], t["arch"],
+    return (opening(lang), t["yours"], t["privacy"], gr.update(label=t["design"]), gr.update(label=t["scan"]), t["go"], t["alone"], t["arch"],
             t["how"], gr.update(label=t["result"]), words(last[0], lang, last[1]) if last else "", foot(lang), again(last[0], lang, least) if last else "",
             gr.update(label=t["opposing"]), gr.update(label=t["least"], info=t["least_info"]), gr.update(label=t["file"]), gr.update(label=t["one_tab"]), gr.update(label=t["many_tab"]), *several.translate(lang, crowns))
 
@@ -194,15 +196,22 @@ def foot(lang):
     return f"{t['note']} [{t['code']}](https://github.com/Rody144/crown-note-check)"
 
 
+def opening(lang):
+    t = TEXTS[lang]
+    return f"# {t['title']}\n\n{t['intro']}"
+
+
 T = TEXTS["en"]
+FIRST = json.loads((READY / "answer.json").read_text(encoding="utf8")) if READY.exists() else None
 with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
-    last = gr.State()
+    last = gr.State((FIRST, True) if FIRST else None)
     language = gr.Radio([("English", "en"), ("العربية", "ar")], value="en", label="Language / اللغة")
-    head = gr.Markdown(f"# {T['title']}\n\n{T['intro']}\n\n{T['privacy']}")
+    head = gr.Markdown(opening("en"))
     with gr.Tabs():
         with gr.Tab(T["one_tab"]) as one_tab:
             with gr.Row():
                 with gr.Column():
+                    yours = gr.Markdown(T["yours"])
                     design = gr.File(label=T["design"], file_types=[".stl"], height=130)
                     scan = gr.File(label=T["scan"], file_types=[".stl"], height=130)
                     opposing = gr.File(label=T["opposing"], file_types=[".stl"], height=130)
@@ -210,11 +219,12 @@ with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
                     go = gr.Button(T["go"], variant="primary")
                     with gr.Row():
                         alone, arch = gr.Button(T["alone"], size="sm"), gr.Button(T["arch"], size="sm")
-                with gr.Column():
-                    answer = gr.Markdown(elem_classes="answer")
-                    shape = gr.Model3D(label=T["result"], clear_color=(0.98, 0.98, 0.97, 1), camera_position=(90, 25, None), height=430, interactive=False)
-                    next_one = gr.Markdown(elem_classes="answer")
-                    changed = gr.DownloadButton(T["file"], visible=False)
+                    private = gr.Markdown(T["privacy"])
+                with gr.Column(elem_classes="result"):
+                    answer = gr.Markdown(words(FIRST, "en", True) if FIRST else "", elem_classes="answer")
+                    shape = gr.Model3D(str(READY / "crown.glb") if FIRST else None, label=T["result"], clear_color=(0.98, 0.98, 0.97, 1), camera_position=(90, 25, None), height=430, interactive=False)
+                    next_one = gr.Markdown(again(FIRST, "en") if FIRST else "", elem_classes="answer")
+                    changed = gr.DownloadButton(T["file"], value=str(READY / "changed_design.stl") if FIRST else None, visible=bool(FIRST))
             how = gr.Markdown(T["how"])
         with gr.Tab(T["many_tab"]) as many_tab:
             crowns, many = several.build(language, paint)
@@ -224,7 +234,7 @@ with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
     alone.click(lambda lang, mm: run_example("alone", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
     arch.click(lambda lang, mm: run_example("arch", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
     least.change(lambda last, lang, mm: again(last[0], lang, mm) if last else "", [last, language, least], next_one, api_name=False, show_progress="hidden")
-    language.change(translate, [language, last, crowns, least], [head, design, scan, go, alone, arch, how, shape, answer, end, next_one, opposing, least, changed, one_tab, many_tab, *many],
+    language.change(translate, [language, last, crowns, least], [head, yours, private, design, scan, go, alone, arch, how, shape, answer, end, next_one, opposing, least, changed, one_tab, many_tab, *many],
                     js="(lang, last, crowns, least) => { (" + SET_DIRECTION + ")(lang); return [lang, last, crowns, least]; }", api_name=False)
 
 if __name__ == "__main__":
