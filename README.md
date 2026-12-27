@@ -172,6 +172,29 @@ Very small places are still missed, and there are slightly more false places on 
 single crown are swapped, the page can't always notice. The tables above this section, and the example on the first web page,
 use the first version.
 
+### If the crown is made again: a changed design
+
+Crowns break, or are made a second time. If the lab uses the old design again, the new crown may need the same grinding again. So the
+page also gives back a changed design as STL: the same crown in the same position, lowered where the scan shows missing
+material (`adjust.py`). It also shows how thick the crown would be there, and warns if that is less than the
+minimum you choose for your material.
+
+I ground 24 real scans of printed crowns on the computer, two flat places on each, and compared the changed design with
+the shape it should have:
+
+| Test | Result |
+|---|---|
+| Ground volume that the changed design already takes away | about 90% |
+| Taken away too much | about 4% |
+| Changed designs where the tool finds no more grinding needed | 24 of 24 |
+| Files with a closed surface | 24 of 24 |
+
+The remaining 10% is mostly the edges of the ground places and small places the tool didn't find. In the worst case,
+0.17 mm was left. I checked the thickness with a second method on four designs, and the two were within 0.02 mm.
+
+It is a starting point for the designer and not a finished design. The tool doesn't know why the crown was ground, it
+doesn't see the opposing teeth, and it doesn't rebuild the anatomy. I haven't made a crown from a changed design.
+
 ### Several crowns: is there a repeated mistake?
 
 One ground crown is a repair. The same place on many crowns is something to change in the design. The second tab
@@ -257,7 +280,7 @@ right, and the mistakes were fixed afterwards. Words it does not understand are 
 | `measure.py`, `compare.py` | measuring the crown and comparing it with the note |
 | `picture.py` | the picture of the crown |
 | `grind.py`, `simulate.py`, `build_grind.py` | finding where a crown was ground, and the test for it |
-| `check_scan.py`, `pattern.py`, `space/` | comparing your own STL files, finding a repeated place, and the web page |
+| `check_scan.py`, `pattern.py`, `adjust.py`, `space/` | comparing your own STL files, finding a repeated place, the changed design, and the web page |
 | `real_scans/` | the tests on real scans of crowns and teeth |
 | `build_web.py`, `build_queue.py` | preparing the data for the web page |
 | `app.py`, `page.html` | the local page, in Arabic and English |

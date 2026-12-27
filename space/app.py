@@ -15,6 +15,7 @@ from scipy.spatial import cKDTree
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from check_scan import Problem, compare, normals  # noqa: E402
+import adjust  # noqa: E402
 import several  # noqa: E402
 from texts import TEXTS  # noqa: E402
 
@@ -89,6 +90,15 @@ def paint(result):
     return np.clip((CREAM * (1 - share) + RED * share) * grooves(points, result["faces"]), 0, 1)
 
 
+def save_design(proposal):
+    """The changed design as a file. Deleted together with the uploads."""
+    folder = Path(shape.GRADIO_CACHE)
+    folder.mkdir(parents=True, exist_ok=True)
+    path = Path(tempfile.mkdtemp(dir=folder)) / "changed_design.stl"
+    path.write_bytes(adjust.stl(proposal["points"], proposal["faces"]))
+    return str(path)
+
+
 def words(result, lang, example):
     t = TEXTS[lang]
     if "problem" in result:
@@ -104,32 +114,47 @@ def words(result, lang, example):
     return "\n".join(lines)
 
 
-def run(design, scan, lang):
+def again(result, lang, least=None):
+    """What the changed design would mean for the thickness."""
+    t = TEXTS[lang]
+    if not result.get("places"):
+        return ""
+    lines = [f"### {t['next']}", "", t["next_do"], ""]
+    for i, p in enumerate(result["places"], 1):
+        thin = least and p["after"] < least - 0.005
+        lines.append(f"- {t['thick'].format(i=i, **p)}" + (f" ⚠️ **{t['thin'].format(least=least)}**" if thin else ""))
+    return "\n".join([*lines, "", t["next_note"]])
+
+
+def run(design, scan, lang, least=None):
+    file = None
     example = any((design, scan) == pair for pair in EXAMPLES.values())
     if not design or not scan:
         answer, picture = {"problem": "missing"}, None
     else:
         try:
             found = compare(design, scan)
-            answer = {"depths": [s["depth"] for s in found["spots"]], "close": found["close"]}
+            proposal = adjust.propose(found)
+            answer = {"depths": [s["depth"] for s in found["spots"]], "close": found["close"], "places": proposal["places"] if proposal else []}
+            file = save_design(proposal) if proposal else None
             picture = save_glb(found["points"], found["faces"], paint(found))
         except Problem as problem:
             answer, picture = {"problem": str(problem)}, None
         except Exception as error:                                     # a broken file must not show a technical message
             print("failed:", type(error).__name__, error)
             answer, picture = {"problem": "other"}, None
-    return picture, words(answer, lang, example), (answer, example)
+    return picture, words(answer, lang, example), (answer, example), again(answer, lang, least), gr.update(value=file, visible=bool(file))
 
 
-def run_example(kind, lang):
-    return run(*EXAMPLES[kind], lang)
+def run_example(kind, lang, least):
+    return run(*EXAMPLES[kind], lang, least)
 
 
-def translate(lang, last, crowns):
+def translate(lang, last, crowns, least):
     t = TEXTS[lang]
     return (f"# {t['title']}\n\n{t['intro']}\n\n{t['privacy']}", gr.update(label=t["design"]), gr.update(label=t["scan"]), t["go"], t["alone"], t["arch"],
-            t["how"], gr.update(label=t["result"]), words(last[0], lang, last[1]) if last else "", foot(lang),
-            gr.update(label=t["one_tab"]), gr.update(label=t["many_tab"]), *several.translate(lang, crowns))
+            t["how"], gr.update(label=t["result"]), words(last[0], lang, last[1]) if last else "", foot(lang), again(last[0], lang, least) if last else "",
+            gr.update(label=t["least"], info=t["least_info"]), gr.update(label=t["file"]), gr.update(label=t["one_tab"]), gr.update(label=t["many_tab"]), *several.translate(lang, crowns))
 
 
 def foot(lang):
@@ -148,22 +173,26 @@ with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
                 with gr.Column():
                     design = gr.File(label=T["design"], file_types=[".stl"], height=130)
                     scan = gr.File(label=T["scan"], file_types=[".stl"], height=130)
+                    least = gr.Dropdown([(f"{k / 10:.1f} mm", k / 10) for k in range(3, 21)], value=None, label=T["least"], info=T["least_info"])
                     go = gr.Button(T["go"], variant="primary")
                     with gr.Row():
                         alone, arch = gr.Button(T["alone"], size="sm"), gr.Button(T["arch"], size="sm")
                 with gr.Column():
                     answer = gr.Markdown(elem_classes="answer")
                     shape = gr.Model3D(label=T["result"], clear_color=(0.98, 0.98, 0.97, 1), camera_position=(90, 25, None), height=430, interactive=False)
+                    next_one = gr.Markdown(elem_classes="answer")
+                    changed = gr.DownloadButton(T["file"], visible=False)
             how = gr.Markdown(T["how"])
         with gr.Tab(T["many_tab"]) as many_tab:
             crowns, many = several.build(language, paint)
     end = gr.Markdown(foot("en"))
-    outputs = [shape, answer, last]
-    go.click(run, [design, scan, language], outputs, api_name=False, concurrency_limit=2)
-    alone.click(lambda lang: run_example("alone", lang), language, outputs, api_name=False, concurrency_limit=2)
-    arch.click(lambda lang: run_example("arch", lang), language, outputs, api_name=False, concurrency_limit=2)
-    language.change(translate, [language, last, crowns], [head, design, scan, go, alone, arch, how, shape, answer, end, one_tab, many_tab, *many],
-                    js="(lang, last, crowns) => { (" + SET_DIRECTION + ")(lang); return [lang, last, crowns]; }", api_name=False)
+    outputs = [shape, answer, last, next_one, changed]
+    go.click(run, [design, scan, language, least], outputs, api_name=False, concurrency_limit=2)
+    alone.click(lambda lang, mm: run_example("alone", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
+    arch.click(lambda lang, mm: run_example("arch", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
+    least.change(lambda last, lang, mm: again(last[0], lang, mm) if last else "", [last, language, least], next_one, api_name=False, show_progress="hidden")
+    language.change(translate, [language, last, crowns, least], [head, design, scan, go, alone, arch, how, shape, answer, end, next_one, least, changed, one_tab, many_tab, *many],
+                    js="(lang, last, crowns, least) => { (" + SET_DIRECTION + ")(lang); return [lang, last, crowns, least]; }", api_name=False)
 
 if __name__ == "__main__":
     demo.launch(max_file_size="80mb", show_api=False)

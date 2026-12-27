@@ -207,7 +207,8 @@ def compare(design_file, scan_file):
         if size[2] > (19 if who == "design" else 100):
             raise Problem("more_than_crown" if who == "design" else "size_scan")
         alone = size[2] <= 19
-    points, faces = refine(points - points.mean(0), faces)
+    file, middle = (points, faces), points.mean(0)
+    points, faces = refine(points - middle, faces)
     cloud = fill(points, faces)
     turn = biting_side_up(cloud)
     points, cloud = points @ turn.T, cloud @ turn.T
@@ -233,5 +234,7 @@ def compare(design_file, scan_file):
     close = float((abs(loss[np.isfinite(loss)]) < 0.15).mean()) if np.isfinite(loss).any() else 0.0
     if close < SAME or seen < 0.6:
         raise Problem("different")
-    spots, extra = grind.small_spots(d, n, placed, loss)
-    return {"points": points, "faces": faces, "compared": out, "loss": loss, "extra": extra, "spots": spots, "fit": fit, "seen": seen, "close": close, "alone": alone, "move": move if alone else np.linalg.inv(back)}
+    spots, extra, missing = grind.small_spots(d, n, placed, loss)
+    hidden = cloud[~outside(cloud, cloud)]                             # the hollow: seen from below only
+    inside = hidden[np.any([visible(hidden, cloud, way) for way in -sphere(120)[:60]], axis=0)]
+    return {"points": points, "faces": faces, "compared": out, "loss": loss, "extra": extra, "missing": missing, "spots": spots, "direction": direction, "scan": placed, "inside": inside, "turn": turn, "middle": middle, "file": file, "fit": fit, "seen": seen, "close": close, "alone": alone, "move": move if alone else np.linalg.inv(back)}

@@ -123,7 +123,7 @@ def more_than_expected(design, normals, scan):
 
 
 def small_spots(design, normals, scan, loss, least=EXTRA, smallest=0.2, edge=0.04):
-    """Ground places on the biting side, small ones too. `loss` comes from removed(). Returns (spots, extra)."""
+    """Ground places on the biting side, small ones too. `loss` comes from removed(). Returns (spots, extra, missing)."""
     missing, extra = more_than_expected(design, normals, scan)
     hit = np.where(np.nan_to_num(extra) > edge)[0]
     area, out = np.median(cKDTree(design).query(design, 7)[0][:, 6]) ** 2 * np.pi / 7, []
@@ -139,4 +139,4 @@ def small_spots(design, normals, scan, loss, least=EXTRA, smallest=0.2, edge=0.0
             out.append(s)
             near = np.linalg.norm(design - s["at"], axis=1) < 2.2
             extra[near] = np.fmax(extra[near], loss[near])
-    return sorted(out, key=lambda s: -s["depth"] * s["area"]), extra
+    return sorted(out, key=lambda s: -s["depth"] * s["area"]), extra, missing
