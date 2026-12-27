@@ -94,7 +94,7 @@ def propose(result):
     direction = carry(here, design, n[:, 0]), carry(here, design, n[:, 1]), carry(here, design, n[:, 2])
     way = np.stack(direction, 1)
     way /= np.maximum(np.linalg.norm(way, axis=1), 1e-9)[:, None]
-    return {"points": points - (way * value[:, None]) @ turn, "faces": faces, "cut": value, "places": rows}
+    return {"points": points - (way * value[:, None]) @ turn, "faces": faces, "cut": value, "lowered": cut, "places": rows}
 
 
 def stl(points, faces):

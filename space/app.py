@@ -14,8 +14,9 @@ from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from check_scan import Problem, compare, normals  # noqa: E402
+from check_scan import Problem, compare, normals, opposing_teeth  # noqa: E402
 import adjust  # noqa: E402
+import bite  # noqa: E402
 import several  # noqa: E402
 from texts import TEXTS  # noqa: E402
 
@@ -30,6 +31,7 @@ except ImportError:
 
 CREAM, RED = np.array([0.62, 0.46, 0.21]), np.array([0.55, 0.01, 0.01])   # linear light, as glTF wants
 EXAMPLES = {k: (str(HERE / "examples/design.stl"), str(HERE / f"examples/scan_{k}.stl")) for k in ("alone", "arch")}
+OPPOSING = str(HERE / "examples/opposing_made_up.stl")
 SET_DIRECTION = "(lang) => { document.querySelector('.gradio-container').dir = lang === 'ar' ? 'rtl' : 'ltr'; return lang; }"
 CSS = """
 [dir=rtl] .prose, [dir=rtl] .prose *, [dir=rtl] label { direction: rtl; text-align: right; }
@@ -99,6 +101,30 @@ def save_design(proposal):
     return str(path)
 
 
+def why(result, t):
+    """Whether the opposing teeth explain each ground place."""
+    if result.get("bite_problem"):
+        return [f"⚠️ {t['problems'][result['bite_problem']]}"]
+    rows = result.get("reasons") or []
+    if not rows:
+        return []
+    lines = [f"### {t['why']}", ""]
+    for i, r in enumerate(rows, 1):
+        key = {True: "bite_yes", False: "bite_no", None: "bite_unsure"}[r["bite"]]
+        if r["was"] is None or r["now"] is None or r["rest"] is None:
+            key = "bite_nothing"
+        lines.append(f"- {t[key].format(i=i, was=mm(r['was']), now=mm(r['now']), rest=mm(r['rest']))}")
+    high = [r["now"] for r in rows if r["bite"]]
+    if high:
+        lines += ["", t["bite_high"].format(now=mm(max(high)))]
+    return [*lines, "", t["bite_note"]]
+
+
+def mm(value):
+    """Below zero the two files overlap."""
+    return "" if value is None else f"{value:.2f}"
+
+
 def words(result, lang, example):
     t = TEXTS[lang]
     if "problem" in result:
@@ -110,23 +136,23 @@ def words(result, lang, example):
         lines.append(t["none_info"])
     lines += ["", t["check"].format(share=100 * result["close"])]
     if example:
-        lines += ["", f"*{t['example']}*"]
+        lines += ["", f"*{t['example']}*" + (f" *{t['example_bite']}*" if result.get("reasons") else "")]
     return "\n".join(lines)
 
 
 def again(result, lang, least=None):
-    """What the changed design would mean for the thickness."""
+    """Below the picture: the reason, and what the changed design would mean for the thickness."""
     t = TEXTS[lang]
     if not result.get("places"):
         return ""
-    lines = [f"### {t['next']}", "", t["next_do"], ""]
+    lines = [*why(result, t), "", f"### {t['next']}", "", t["next_do"], ""]
     for i, p in enumerate(result["places"], 1):
         thin = least and p["after"] < least - 0.005
         lines.append(f"- {t['thick'].format(i=i, **p)}" + (f" ⚠️ **{t['thin'].format(least=least)}**" if thin else ""))
     return "\n".join([*lines, "", t["next_note"]])
 
 
-def run(design, scan, lang, least=None):
+def run(design, scan, opposing, lang, least=None):
     file = None
     example = any((design, scan) == pair for pair in EXAMPLES.values())
     if not design or not scan:
@@ -137,6 +163,12 @@ def run(design, scan, lang, least=None):
             proposal = adjust.propose(found)
             answer = {"depths": [s["depth"] for s in found["spots"]], "close": found["close"], "places": proposal["places"] if proposal else []}
             file = save_design(proposal) if proposal else None
+            if opposing and proposal:
+                try:
+                    way = found["compared"]
+                    answer["reasons"] = bite.reasons(found["points"][way], found["direction"][way], proposal["lowered"], found["spots"], opposing_teeth(opposing, found))
+                except Problem as problem:
+                    answer["bite_problem"] = "opposing_place" if str(problem) == "opposing_place" else "opposing_file"
             picture = save_glb(found["points"], found["faces"], paint(found))
         except Problem as problem:
             answer, picture = {"problem": str(problem)}, None
@@ -147,14 +179,14 @@ def run(design, scan, lang, least=None):
 
 
 def run_example(kind, lang, least):
-    return run(*EXAMPLES[kind], lang, least)
+    return run(*EXAMPLES[kind], OPPOSING if kind == "alone" else None, lang, least)
 
 
 def translate(lang, last, crowns, least):
     t = TEXTS[lang]
     return (f"# {t['title']}\n\n{t['intro']}\n\n{t['privacy']}", gr.update(label=t["design"]), gr.update(label=t["scan"]), t["go"], t["alone"], t["arch"],
             t["how"], gr.update(label=t["result"]), words(last[0], lang, last[1]) if last else "", foot(lang), again(last[0], lang, least) if last else "",
-            gr.update(label=t["least"], info=t["least_info"]), gr.update(label=t["file"]), gr.update(label=t["one_tab"]), gr.update(label=t["many_tab"]), *several.translate(lang, crowns))
+            gr.update(label=t["opposing"]), gr.update(label=t["least"], info=t["least_info"]), gr.update(label=t["file"]), gr.update(label=t["one_tab"]), gr.update(label=t["many_tab"]), *several.translate(lang, crowns))
 
 
 def foot(lang):
@@ -173,6 +205,7 @@ with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
                 with gr.Column():
                     design = gr.File(label=T["design"], file_types=[".stl"], height=130)
                     scan = gr.File(label=T["scan"], file_types=[".stl"], height=130)
+                    opposing = gr.File(label=T["opposing"], file_types=[".stl"], height=130)
                     least = gr.Dropdown([(f"{k / 10:.1f} mm", k / 10) for k in range(3, 21)], value=None, label=T["least"], info=T["least_info"])
                     go = gr.Button(T["go"], variant="primary")
                     with gr.Row():
@@ -187,11 +220,11 @@ with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
             crowns, many = several.build(language, paint)
     end = gr.Markdown(foot("en"))
     outputs = [shape, answer, last, next_one, changed]
-    go.click(run, [design, scan, language, least], outputs, api_name=False, concurrency_limit=2)
+    go.click(run, [design, scan, opposing, language, least], outputs, api_name=False, concurrency_limit=2)
     alone.click(lambda lang, mm: run_example("alone", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
     arch.click(lambda lang, mm: run_example("arch", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
     least.change(lambda last, lang, mm: again(last[0], lang, mm) if last else "", [last, language, least], next_one, api_name=False, show_progress="hidden")
-    language.change(translate, [language, last, crowns, least], [head, design, scan, go, alone, arch, how, shape, answer, end, next_one, least, changed, one_tab, many_tab, *many],
+    language.change(translate, [language, last, crowns, least], [head, design, scan, go, alone, arch, how, shape, answer, end, next_one, opposing, least, changed, one_tab, many_tab, *many],
                     js="(lang, last, crowns, least) => { (" + SET_DIRECTION + ")(lang); return [lang, last, crowns, least]; }", api_name=False)
 
 if __name__ == "__main__":

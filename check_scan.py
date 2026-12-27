@@ -10,6 +10,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
+import bite
 import grind
 
 MOST_TRIANGLES = 1_500_000
@@ -194,6 +195,17 @@ def find(design, scan, direction):
     tries = sorted((pull(some[:300], small, small_n, tree, m, 12, 0.7) for _, m in tries), key=lambda t: t[0])[:8]
     tree = cKDTree(scan)
     return min((pull(some, scan, direction, tree, m, 40, 0.7) for _, m in tries), key=lambda t: t[0])
+
+
+def opposing_teeth(path, result):
+    """The opposing teeth, turned like the design. The file has to be in the same position as the design file."""
+    points, faces = read_stl(path)
+    points = (fill(points, faces, 0.2) - result["middle"]) @ result["turn"].T
+    points = points[np.linalg.norm(points[:, :2], axis=1) < 12]
+    way = result["compared"]
+    if len(points) < 200 or not bite.in_place(result["points"][way], result["direction"][way], points):
+        raise Problem("opposing_place")
+    return points
 
 
 def compare(design_file, scan_file):

@@ -192,8 +192,32 @@ the shape it should have:
 The remaining 10% is mostly the edges of the ground places and small places the tool didn't find. In the worst case,
 0.17 mm was left. I checked the thickness with a second method on four designs, and the two were within 0.02 mm.
 
-It is a starting point for the designer and not a finished design. The tool doesn't know why the crown was ground, it
-doesn't see the opposing teeth, and it doesn't rebuild the anatomy. I haven't made a crown from a changed design.
+It is a starting point for the designer and not a finished design. The tool can't be sure why the crown was ground,
+and it doesn't rebuild the anatomy. I haven't made a crown from a changed design.
+
+### Was the bite the reason?
+
+Lowering the design only helps if the design was the problem. If you also add the opposing teeth, `bite.py` asks a simple
+question: if the crown was too high, the opposing teeth reach the closest places first. Is an untouched place
+clearly closer to them than the ground place? Then the bite alone doesn't explain it.
+
+If the bite does explain it, the page also says how much closer the teeth came than in the files. That points to the
+bite scan or the seating of the crown, which are worth a check before anyone changes the design.
+
+I tested it on 29 real crown designs with their opposing teeth (the files are not shared here). The grinding and the scan errors
+were made on the computer. I set the limits on 15 crowns and checked them on the other 14:
+
+| Ground places on 14 crowns | Right | Wrong | "Can't say" |
+|---|---|---|---|
+| Ground because the bite was too high | 95 of 104 | 3 | 6 |
+| Ground somewhere clearly farther from the opposing teeth | 22 of 25 | 0 | 3 |
+
+- On most of these crowns, how much closer the teeth came was right within about 0.04 mm.
+- With all files tilted by 6 degrees, the results were nearly the same (92 of 104 and 21 of 25).
+- When the place was only 0.2 to 0.45 mm farther from the opposing teeth than the closest place, 8 of 26 were
+  wrongly put down to the bite. The files can't really tell these apart.
+- It looks only at closed teeth. Sideways movements are not included.
+- The opposing teeth in the example on the page are made up.
 
 ### Several crowns: is there a repeated mistake?
 
@@ -280,7 +304,7 @@ right, and the mistakes were fixed afterwards. Words it does not understand are 
 | `measure.py`, `compare.py` | measuring the crown and comparing it with the note |
 | `picture.py` | the picture of the crown |
 | `grind.py`, `simulate.py`, `build_grind.py` | finding where a crown was ground, and the test for it |
-| `check_scan.py`, `pattern.py`, `adjust.py`, `space/` | comparing your own STL files, finding a repeated place, the changed design, and the web page |
+| `check_scan.py`, `pattern.py`, `adjust.py`, `bite.py`, `space/` | comparing your own STL files, finding a repeated place, the changed design, the reason, and the web page |
 | `real_scans/` | the tests on real scans of crowns and teeth |
 | `build_web.py`, `build_queue.py` | preparing the data for the web page |
 | `app.py`, `page.html` | the local page, in Arabic and English |
