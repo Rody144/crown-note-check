@@ -211,9 +211,9 @@ This test also showed me a mistake of my own. The first version could look at a 
 off when the file lay in an unusual position, so it gave places the wrong names. Now the crown is set straight on
 its lower edge, which came within 4 degrees of the plane of the teeth beside it in the scan I checked.
 
-### Several crowns: were they all too high by the same amount?
+### Several crowns: did one shared cause make them too high?
 
-If every crown comes back too high by the same amount, changing single designs doesn't help. One shared cause is likelier: the
+If the teeth come closer than in the files by the same amount on every crown, changing single designs doesn't help. One shared cause is likelier: the
 bite scans, the seating of the crowns or how they are made. If you add the opposing teeth of each crown, the page compares how much
 closer the teeth came on each one. It speaks of a shared cause only if at least 5 crowns agree within 0.08 mm and few
 others speak against it. A crown that wasn't ground counts too: it shows that the teeth didn't come that close.
@@ -224,13 +224,13 @@ for none of 45 crowns that weren't ground. Then I drew 600 groups of each kind f
 
 | Groups called "one shared cause" | 6 crowns | 8 crowns | 12 crowns |
 |---|---|---|---|
-| All too high by the same amount (0.45 to 0.65 mm closer) | 79% | 90% | 98% |
+| The same amount on all crowns (teeth 0.45 to 0.65 mm closer) | 79% | 90% | 98% |
 | Each crown by its own random amount | 2% | 0% | 1% |
 | Only half of the crowns share it | 18% | 10% | 15% |
 
 The groups come from the same 13 crowns, so they are not independent. Two crowns that overlap the opposing teeth in the files by more
 than 0.2 mm were left out. The rule can't say which shared cause it is, and it assumes that the teeth just
-touched after grinding. In the example on the page the answer is "not by the same amount", because those
+touched after grinding. In the example on the page the answer is that the amounts differ, because those
 crowns were ground to different depths.
 
 ### What this doesn't show
