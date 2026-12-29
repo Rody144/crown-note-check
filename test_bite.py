@@ -74,3 +74,29 @@ def test_example(example):
 def test_teeth_in_the_wrong_place_are_refused(example, name):
     with pytest.raises(check_scan.Problem):
         check_scan.opposing_teeth(FILES / name, example)
+
+
+def high(*closer, room=0.35):
+    """Crowns that were too high by these amounts. None is a crown that wasn't ground."""
+    return bite.shared_cause([{"closer": c, "ground": c is not None, "room": room} for c in closer])
+
+
+def test_same_amount_on_most_crowns_is_one_cause():
+    r = high(0.50, 0.52, 0.47, 0.55, 0.51, 0.20, 0.49, 0.53)
+    assert r["shared"] and r["agree"] == 7 and r["closer"] == pytest.approx(0.51, abs=0.02)
+
+
+def test_different_amounts_are_not():
+    assert not high(0.40, 0.75, 0.55, 0.90, 0.62, 1.10, 0.48, 0.99)["shared"]
+
+
+def test_untouched_crowns_speak_against_it():
+    """With so little room these crowns would have been ground too, if the teeth always came 0.5 mm closer."""
+    assert high(0.50, 0.52, 0.47, 0.55, 0.51)["shared"]
+    assert not high(0.50, 0.52, 0.47, 0.55, 0.51, None, None, None)["shared"]
+    assert bite.shared_cause([{"closer": 0.5, "ground": True, "room": 0.3}] * 5 + [{"closer": None, "ground": False, "room": 0.6}] * 3)["shared"]
+
+
+def test_few_or_no_high_crowns():
+    assert not high(0.5, 0.5, 0.5, 0.5)["enough"]
+    assert high(None, None)["high"] == 0

@@ -6,8 +6,10 @@ from pathlib import Path
 import gradio as gr
 import numpy as np
 
+import adjust
+import bite
 import pattern
-from check_scan import Problem, compare, visible
+from check_scan import Problem, compare, opposing_teeth, visible
 from texts import TEXTS
 
 EXAMPLE = Path(__file__).resolve().parent / "examples" / "several"
@@ -16,10 +18,22 @@ FDI = {**{n: 19 - n if n < 9 else n + 12 for n in range(1, 17)}, **{n: 55 - n if
 TEETH = [(f"{n} / {FDI[n]}", n) for n in range(1, 33) if FDI[n] % 10 >= 4]
 
 
-def look(name, design, scan, paint):
+def bite_of(r, opposing):
+    """How high this crown was against the opposing teeth, or the word for what is wrong with that file."""
+    try:
+        teeth = opposing_teeth(opposing, r)
+    except Problem as problem:
+        return "opposing_place" if str(problem) == "opposing_place" else "opposing_file"
+    way, change = r["compared"], adjust.propose(r)
+    found = bite.reasons(r["points"][way], r["direction"][way], change["lowered"], r["spots"], teeth) if change else []
+    return bite.height(r["points"][way], r["direction"][way], teeth, found)
+
+
+def look(name, design, scan, opposing, paint):
     """Compare one crown and keep only what the page needs."""
     try:
         r = compare(design, scan)
+        high = bite_of(r, opposing) if opposing else None
     except Problem as problem:
         return {"name": name, "problem": str(problem)}
     except Exception as error:                                         # a broken file must not stop the others
@@ -28,7 +42,7 @@ def look(name, design, scan, paint):
     points = r["points"]
     image, middle = pattern.picture(points, paint(r), visible(points, points, np.array([0, 0, 1.0]), slack=0.4))
     return {"name": name, "image": image, "middle": middle, "outline": points[r["compared"]][::10, :2],
-            "at": [s["at"][:2] for s in r["spots"]], "depth": [s["depth"] for s in r["spots"]], "tooth": None, "cheek": None}
+            "at": [s["at"][:2] for s in r["spots"]], "depth": [s["depth"] for s in r["spots"]], "tooth": None, "cheek": None, "bite": high}
 
 
 def waiting(crowns):
@@ -54,6 +68,27 @@ def drawing(found, t):
             + "".join(parts) + label(110, 17, t["cheek"]) + label(110, 217, t["tongue"]) + label(-17, 117, t["behind"]) + label(236, 117, t["front"]) + "</svg>")
 
 
+def height(crowns, t):
+    """Were most crowns too high by about the same amount? Only for crowns that came with their opposing teeth."""
+    given = [c for c in crowns if c.get("bite")]
+    if not given:
+        return []
+    found = bite.shared_cause([c["bite"] for c in given if isinstance(c["bite"], dict)])
+    values = {"k": found["agree"], "n": found["of"], "high": found["high"], "mm": found["closer"] or 0, "least": bite.FEWEST}
+    if found["shared"]:
+        lines = [f"## {t['high_shared'].format(**values)}", t["high_shared_do"].format(**values)]
+    elif not found["high"]:
+        lines = [f"### {t['high_none']}"]
+    else:
+        key = "high_mixed" if found["enough"] else "high_few"
+        lines = [f"### {t[key].format(**values)}", t[key + "_info"].format(**values)]
+    each = [f"{html.escape(c['name'])}: <bdi>{c['bite']['closer']:.2f} mm</bdi>" for c in given if isinstance(c["bite"], dict) and c["bite"]["closer"] is not None]
+    if each:
+        lines.append(f"{t['high_each']} {'; '.join(each)}")
+    wrong = [f"{html.escape(c['name'])}: {t['problems'][c['bite']]}" for c in given if isinstance(c["bite"], str)]
+    return [*lines, *(f"⚠️ {w}" for w in wrong), t["high_note"]]
+
+
 def report(crowns, left, example, lang):
     t = TEXTS[lang]
     good = [c for c in crowns if "problem" not in c]
@@ -70,6 +105,7 @@ def report(crowns, left, example, lang):
         else:
             title, info = t["no_pattern"].format(n=n), t["no_pattern_info"].format(zone=zone, k=k, n=n)
         lines += [f"## {title}", info, drawing(found, t) if k else ""]
+    lines += height(good, t)
     a, b, c3 = t["table"]
     lines.append(f"| {a} | {b} | {c3} |\n|---|---|---|")
     for c in crowns:
@@ -129,7 +165,7 @@ def build(language, paint):
 
     def run_example(lang):
         scans = sorted(EXAMPLE.glob("*_scan.stl"))
-        yield from work([(p.stem.split("_")[0], EXAMPLE.parent / "design.stl", p) for p in scans], [], lang, True)
+        yield from work([(p.stem.split("_")[0], EXAMPLE.parent / "design.stl", p, EXAMPLE / "opposing_made_up.stl") for p in scans], [], lang, True)
 
     def mark(state, tooth, lang, click: gr.SelectData):
         todo = waiting(state["crowns"]) if state else []

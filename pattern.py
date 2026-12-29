@@ -15,21 +15,26 @@ ZONES = ["front-cheek", "back-cheek", "front-tongue", "back-tongue", "middle"]
 FEWEST = 5            # crowns, with less than this no pattern is reported
 MOST = 12             # crowns in one go
 PX = 28               # pixels per mm in the picture
-DESIGN, SCAN = r"design|cad", r"scan|after|ground"
+DESIGN, SCAN, OPPOSING = r"design|cad", r"scan|after|ground", r"opposing|antagonist"
 
 
 def pair_files(paths):
-    """Match designs and scans by name: "3_design.stl" belongs to "3_scan.stl". Also returns the names left over."""
+    """Match designs and scans by name: "3_design.stl" belongs to "3_scan.stl", and "3_opposing.stl" may be added.
+
+    Returns (name, design, scan, opposing or None) for each crown, and the names left over.
+    """
     pairs, left = {}, []
     for path in map(Path, paths):
         stem = path.stem.lower()
-        kinds = [k for k, words in (("design", DESIGN), ("scan", SCAN)) if re.search(words, stem)]
-        key = re.sub(r"[\W_]+", "", re.sub(f"{DESIGN}|{SCAN}", "", stem))
+        kinds = [k for k, words in (("design", DESIGN), ("scan", SCAN), ("opposing", OPPOSING)) if re.search(words, stem)]
+        if kinds == ["scan", "opposing"]:                              # such as "3_opposing_scan"
+            kinds = ["opposing"]
+        key = re.sub(r"[\W_]+", "", re.sub(f"{DESIGN}|{SCAN}|{OPPOSING}", "", stem))
         if len(kinds) != 1 or kinds[0] in pairs.get(key, {}):
             left.append(path.name)
         else:
             pairs.setdefault(key, {})[kinds[0]] = path
-    whole = {k: (p["design"], p["scan"]) for k, p in pairs.items() if len(p) == 2}
+    whole = {k: (p["design"], p["scan"], p.get("opposing")) for k, p in pairs.items() if "design" in p and "scan" in p}
     left += [q.name for k, p in pairs.items() if k not in whole for q in p.values()]
     in_order = sorted(whole, key=lambda k: [int(t) if t.isdigit() else 0 for t in re.findall(r"\d+", k)] or [0])
     return [(k, *whole[k]) for k in in_order], sorted(left)

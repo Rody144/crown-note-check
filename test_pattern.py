@@ -54,3 +54,8 @@ def test_random_groups_are_rarely_called_repeated():
     for share in (0.1, 0.25, 0.5):
         groups = [[[(z, 0.2) for z in pattern.ZONES[:4] if rng.random() < share] for _ in range(8)] for _ in range(1000)]
         assert np.mean([pattern.pattern(g)["repeated"] for g in groups]) < 0.07
+
+
+def test_opposing_teeth_are_optional():
+    pairs, left = pattern.pair_files(["1_design.stl", "1_scan.stl", "1_opposing.stl", "2_design.stl", "2_scan.stl", "3_opposing_scan.stl"])
+    assert [p[3] and p[3].name for p in pairs] == ["1_opposing.stl", None] and left == ["3_opposing_scan.stl"]

@@ -9,6 +9,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 AGREES, SPEAKS_AGAINST = 0.20, 0.30     # mm an untouched place may be closer than a ground place. Set on half of the test crowns
+ALIKE, MOST, FEWEST = 0.08, 0.8, 5      # mm, share and number of crowns for one shared cause. Set on half of the test crowns
 SOME = 12             # points, so that one bad scan point decides nothing
 
 
@@ -33,6 +34,33 @@ def in_place(design, normals, opposing):
     gap = gaps(design[normals[:, 2] > 0.3], opposing)
     low = smallest(gap)
     return low is not None and -1.0 < low < 1.5 and np.isfinite(gap).mean() > 0.4
+
+
+def height(design, normals, opposing, found):
+    """What one crown says about the height of the bite: `closer` is how much closer the teeth came than in the files.
+
+    A crown that wasn't ground says only that the teeth didn't come closer than its smallest gap, `room`.
+    """
+    high = [r["now"] for r in found if r["bite"]]
+    return {"closer": max(high) if high else None, "ground": bool(found), "room": smallest(gaps(design[normals[:, 2] > 0.3], opposing))}
+
+
+def shared_cause(crowns):
+    """Did the teeth come closer by about the same amount on most crowns? Then one cause is likelier than many.
+
+    `crowns`: results of height(). Crowns ground for another reason say nothing and are left out.
+    """
+    high = [c["closer"] for c in crowns if c["closer"] is not None]
+    room = [c["room"] for c in crowns if not c["ground"] and c["room"] is not None]
+    out = {"high": len(high), "of": len(high) + len(room), "enough": len(high) >= FEWEST, "shared": False, "agree": 0, "closer": None}
+    if not high:
+        return out
+    fits = lambda h: [x for x in high if abs(x - h) <= ALIKE]
+    agree = lambda h: len(fits(h)) + sum(r >= h - 0.1 for r in room)       # grinding under 0.1 mm is not found
+    best = max(high, key=lambda h: (agree(h), -sum(abs(x - h) for x in fits(h))))
+    out.update(agree=len(fits(best)), closer=float(np.median(fits(best))))
+    out["shared"] = bool(len(fits(best)) >= FEWEST and agree(best) >= MOST * out["of"])
+    return out
 
 
 def verdict(was, now, rest):
