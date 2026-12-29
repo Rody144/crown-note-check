@@ -82,3 +82,16 @@ def test_a_wide_ground_place_is_kept():
     loss = 0.3 * np.clip((2.6 - np.linalg.norm(d[:, :2] - [0.5, 0], axis=1)) / 0.4, 0, 1)
     found = small(d, n, simulate.rescan(d - n * loss[:, None], n, rng))
     assert found and np.linalg.norm(found[0]["at"][:2] - [0.5, 0]) < 1.5
+
+
+def test_a_place_with_few_design_points_is_not_too_small():
+    """Designs have dense and thin parts. The size of a place must not depend on how many points lie on it."""
+    rng, d = np.random.default_rng(3), crown()
+    n = grind.outward(d)
+    at = np.argmin(np.linalg.norm(d[:, :2] - [2, 2], axis=1))
+    loss = 0.25 * np.clip((0.75 - np.linalg.norm(d - d[at], axis=1)) / 0.15, 0, 1)
+    scan = simulate.rescan(d - n * loss[:, None], n, rng)
+    thin = np.linalg.norm(d[:, :2] - [2, 2], axis=1) < 2
+    keep = ~thin | (rng.random(len(d)) < 0.2)                          # five times fewer points around the ground place
+    found = small(d[keep], n[keep], scan)
+    assert len(found) == 1 and 0.7 < found[0]["area"] < 2.6            # really about 1.5 mm2

@@ -83,6 +83,11 @@ def biting_side(design, normals):
     return np.where((design[:, 2] > np.percentile(design[:, 2], 35)) & (normals[:, 2] > 0.3))[0]
 
 
+def spacing(design):
+    """How far apart the points are around each point, in mm. A design is dense on some parts and thin on others."""
+    return np.minimum(cKDTree(design).query(design, 7)[0][:, 6], 0.5)
+
+
 def stands_out(design, normals, at):
     """How far the design stands out of its surroundings at each point, at four sizes."""
     some = design[::3]
@@ -126,14 +131,17 @@ def small_spots(design, normals, scan, loss, least=EXTRA, smallest=0.2, edge=0.0
     """Ground places on the biting side, small ones too. `loss` comes from removed(). Returns (spots, extra, missing)."""
     missing, extra = more_than_expected(design, normals, scan)
     hit = np.where(np.nan_to_num(extra) > edge)[0]
-    area, out = np.median(cKDTree(design).query(design, 7)[0][:, 6]) ** 2 * np.pi / 7, []
+    apart, out = spacing(design), []
+    area = apart ** 2 * np.pi / 7                                      # mm2 that each point stands for
     if len(hit):
-        pairs = cKDTree(design[hit]).query_pairs(0.25, output_type="ndarray")
+        pairs = cKDTree(design[hit]).query_pairs(0.5, output_type="ndarray")
+        far = np.linalg.norm(design[hit[pairs[:, 0]]] - design[hit[pairs[:, 1]]], axis=1)
+        pairs = pairs[far <= np.maximum(0.25, apart[hit[pairs]].max(1))]
         part = connected_components(coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), (len(hit),) * 2), directed=False)[1]
         for k in np.unique(part):
             i = hit[part == k]
-            if len(i) * area >= smallest and np.sort(extra[i])[-8:].mean() >= least:
-                out.append({"at": np.average(design[i], axis=0, weights=extra[i]), "depth": float(np.quantile(missing[i], 0.95)), "area": float(len(i) * area)})
+            if area[i].sum() >= smallest and np.sort(extra[i])[-8:].mean() >= least:
+                out.append({"at": np.average(design[i], axis=0, weights=extra[i]), "depth": float(np.quantile(missing[i], 0.95)), "area": float(area[i].sum())})
     for s in spots(design, loss, normals):                          # a wide place can hide in its own surroundings
         if s["area"] >= WIDE and all(np.linalg.norm(s["at"] - o["at"]) > 1.5 for o in out):
             out.append(s)

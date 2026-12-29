@@ -113,7 +113,7 @@ and noise, and saved in a random position. For 30 of the crowns I also had the r
 | Crowns with an answer | 34 of 34 | 30 of 30 |
 | Ground places of 1 mm² or more, found | 57 of 57 | 43 of 43 |
 | Places of 0.5 to 1 mm², found | 3 of 4 | 6 of 8 |
-| Places smaller than 0.5 mm², found | 2 of 7 | 3 of 9 |
+| Places smaller than 0.5 mm², found | 2 of 7 | 4 of 9 |
 | Untouched crowns wrongly marked | 0 of 34 | 0 of 30 |
 | Extra false places on the ground crowns | 2 | 0 |
 
@@ -121,8 +121,25 @@ Four scans of a whole jaw worked as well. Then I tried bad files on purpose. A h
 problem on 7 crowns each. Designs exported with very large triangles made the tool stop on 5 of 7 crowns. That is
 fixed now, and 14 of 14 give an answer.
 
-These scans are cleaner than real ones, so the first table says more about real scanning. Front teeth and bridges are
-not tested.
+**Front teeth.** I had no open designs of front teeth, so I made test crowns: 13 natural front teeth from jaw scans, turned into
+hollow crowns on the computer, each with a straight and a curved lower edge. That gives 26 crowns, scanned and
+ground on the computer like the ones above:
+
+| Test on 26 front-tooth crowns | Result |
+|---|---|
+| Ground places of 1 mm² or more on the biting edge, found | 39 of 41 |
+| Ground places of 1 mm² or more on the tongue side, found | 50 of 52 |
+| Places of 0.5 to 1 mm², found | 4 of 4 |
+| Places smaller than 0.5 mm², found | 0 of 6 |
+| Untouched crowns wrongly marked | 0 of 26 |
+
+At first, 6 of 48 large places were missed on the crowns with a straight edge. The tool measured the size of a place by counting
+design points, and steep surfaces have fewer of them. It now uses the real distance between the points. I repeated the
+tests on this page that use this part of the tool: one number got better, and the others stayed the same.
+
+These scans are cleaner than real ones, so the first table says more about real scanning. For front teeth, only finding the
+ground places is tested. The question about the bite is not, and the names of the places for several crowns are made
+for back teeth. Bridges are not tested.
 
 ### If the crown is made again: a changed design
 
