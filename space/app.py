@@ -30,7 +30,7 @@ except ImportError:
     pass
 
 CREAM, RED = np.array([0.62, 0.46, 0.21]), np.array([0.55, 0.01, 0.01])   # linear light, as glTF wants
-EXAMPLES = {k: (str(HERE / "examples/design.stl"), str(HERE / f"examples/scan_{k}.stl")) for k in ("alone", "side", "arch")}
+EXAMPLES = {k: (str(HERE / "examples/design.stl"), str(HERE / f"examples/scan_{k}.stl")) for k in ("alone", "side", "edge", "arch")}
 OPPOSING = str(HERE / "examples/opposing_made_up.stl")
 READY = HERE / "examples" / "ready"                                    # the finished example the page opens with, made by space/make_ready.py
 SET_DIRECTION = "(lang) => { document.querySelector('.gradio-container').dir = lang === 'ar' ? 'rtl' : 'ltr'; return lang; }"
@@ -46,11 +46,12 @@ CSS = """
 
 
 def facing(result):
-    """The crown as the picture shows it: from above, or leaning back with the ground side in front if only a side was ground."""
-    if result["spots"] or not result["side"]:
+    """The crown as the picture shows it: from above, or leaning back if there is something to see only on a side or on the edge."""
+    low = result["side"] or result["chips"]
+    if result["spots"] or not low:
         return result["points"]
-    x, y = result["side"][0]["at"][:2] / np.linalg.norm(result["side"][0]["at"][:2])
-    lean = np.radians(45)
+    x, y = low[0]["at"][:2] / np.linalg.norm(low[0]["at"][:2])
+    lean = np.radians(45 if result["side"] else 75)
     turn = np.array([[-y, x, 0], [-x, -y, 0], [0, 0, 1]])              # brings the ground side to the front, -y
     tilt = np.array([[1, 0, 0], [0, np.cos(lean), np.sin(lean)], [0, -np.sin(lean), np.cos(lean)]])
     return result["points"] @ (tilt @ turn).T
@@ -102,6 +103,9 @@ def paint(result):
     at = np.array([s["at"] for s in result["spots"]]).reshape(-1, 3)
     close = np.linalg.norm(points[:, None] - at[None], axis=2).min(1) < 2.2 if len(at) else np.zeros(len(points), bool)
     share = np.where(close, np.clip((value - 0.03) / 0.08, 0, 1), 0)[:, None]
+    for c in result["chips"] or []:                                    # the design where the scan has no edge
+        away = np.linalg.norm(points - c["at"], axis=1)
+        share = np.maximum(share, np.clip((max(c["width"] / 2, 0.5) + 0.3 - away) / 0.3, 0, 1)[:, None])
     if result["side"]:
         value = np.where(dist < 0.3, np.nan_to_num(result["side_extra"])[near], 0)
         close = np.linalg.norm(points[:, None] - np.array([s["at"] for s in result["side"]])[None], axis=2).min(1) < 2.2
@@ -154,16 +158,25 @@ def sides(result, t):
     return [*lines, "", t["side_high"]] if result["depths"] else lines
 
 
+def edges(result, t):
+    """The edge of the crown. Only a scan of the crown alone shows it."""
+    if "chips" not in result or result["chips"] is None:
+        return []
+    if not result["chips"]:
+        return ["", t["edge_none"]]
+    return ["", f"### {t['edge']}", "", *(f"- {t['edge_place'].format(**c)}" for c in result["chips"]), "", t["edge_info"]]
+
+
 def words(result, lang, example):
     t = TEXTS[lang]
     if "problem" in result:
         return f"## ⚠️ {t['problems'][result['problem']]}"
     depths = result["depths"]
-    title = t["found"].get(len(depths), t["found"]["many"]).format(n=len(depths)) if depths else t["side_only"] if result.get("side") else t["none"]
+    title = t["found"].get(len(depths), t["found"]["many"]).format(n=len(depths)) if depths else t["side_only"] if result.get("side") else t["edge_only"] if result.get("chips") else t["none"]
     lines = [f"## {t['for_example'] + title[:1].lower() + title[1:] if example else title}", *(f"- {t['place'].format(i=i, mm=mm)}" for i, mm in enumerate(depths, 1))]
-    if not depths and not result.get("side"):
+    if not depths and not result.get("side") and not result.get("chips"):
         lines.append(t["none_info"])
-    lines += sides(result, t)
+    lines += sides(result, t) + edges(result, t)
     lines += ["", t["check"].format(share=100 * result["close"])]
     if example:
         lines += ["", f"*{t['example']}*" + (f" *{t['example_bite']}*" if result.get("reasons") else "")]
@@ -191,7 +204,7 @@ def run(design, scan, opposing, lang, least=None):
         try:
             found = compare(design, scan)
             proposal = adjust.propose(found)
-            answer = {"depths": [s["depth"] for s in found["spots"]], "side": found["side"] and [s["depth"] for s in found["side"]], "close": found["close"], "places": proposal["places"] if proposal else []}
+            answer = {"depths": [s["depth"] for s in found["spots"]], "side": found["side"] and [s["depth"] for s in found["side"]], "chips": found["chips"] and [{k: c[k] for k in ("depth", "width")} for c in found["chips"]], "close": found["close"], "places": proposal["places"] if proposal else []}
             file = save_design(proposal) if proposal else None
             if opposing and proposal:
                 try:
@@ -214,7 +227,7 @@ def run_example(kind, lang, least):
 
 def translate(lang, last, crowns, least):
     t = TEXTS[lang]
-    return (opening(lang), t["yours"], t["privacy"], gr.update(label=t["design"]), gr.update(label=t["scan"]), t["go"], t["alone"], t["side_example"], t["arch"],
+    return (opening(lang), t["yours"], t["privacy"], gr.update(label=t["design"]), gr.update(label=t["scan"]), t["go"], t["alone"], t["side_example"], t["edge_example"], t["arch"],
             t["how"], gr.update(label=t["result"]), words(last[0], lang, last[1]) if last else "", foot(lang), again(last[0], lang, least) if last else "",
             gr.update(label=t["opposing"]), gr.update(label=t["least"], info=t["least_info"]), gr.update(label=t["file"]), gr.update(label=t["one_tab"]), gr.update(label=t["many_tab"]), *several.translate(lang, crowns))
 
@@ -246,7 +259,7 @@ with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
                     least = gr.Dropdown([(f"{k / 10:.1f} mm", k / 10) for k in range(3, 21)], value=None, label=T["least"], info=T["least_info"])
                     go = gr.Button(T["go"], variant="primary")
                     with gr.Row():
-                        alone, side, arch = (gr.Button(T[k], size="sm") for k in ("alone", "side_example", "arch"))
+                        alone, side, chip, arch = (gr.Button(T[k], size="sm") for k in ("alone", "side_example", "edge_example", "arch"))
                     private = gr.Markdown(T["privacy"])
                 with gr.Column(elem_classes="result"):
                     answer = gr.Markdown(words(FIRST, "en", True) if FIRST else "", elem_classes="answer")
@@ -261,9 +274,10 @@ with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
     go.click(run, [design, scan, opposing, language, least], outputs, api_name=False, concurrency_limit=2)
     alone.click(lambda lang, mm: run_example("alone", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
     side.click(lambda lang, mm: run_example("side", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
+    chip.click(lambda lang, mm: run_example("edge", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
     arch.click(lambda lang, mm: run_example("arch", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
     least.change(lambda last, lang, mm: again(last[0], lang, mm) if last else "", [last, language, least], next_one, api_name=False, show_progress="hidden")
-    language.change(translate, [language, last, crowns, least], [head, yours, private, design, scan, go, alone, side, arch, how, shape, answer, end, next_one, opposing, least, changed, one_tab, many_tab, *many],
+    language.change(translate, [language, last, crowns, least], [head, yours, private, design, scan, go, alone, side, chip, arch, how, shape, answer, end, next_one, opposing, least, changed, one_tab, many_tab, *many],
                     js="(lang, last, crowns, least) => { (" + SET_DIRECTION + ")(lang); return [lang, last, crowns, least]; }", api_name=False)
 
 if __name__ == "__main__":

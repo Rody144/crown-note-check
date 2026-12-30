@@ -7,13 +7,14 @@ should change in the design?**
 
 <img src="docs/ground.png" width="420" alt="A crown in 3D with two ground places in red. The bite explains the first place, but not the second.">
 
-You give it the design of a crown and a later scan, both as STL. It answers five questions:
+You give it the design of a crown and a later scan, both as STL. It answers six questions:
 
 | Question | How well it works |
 |---|---|
 | **Where** was it ground, and how much? | [50 of 50 places](#try-it-with-your-own-files) of 1 mm² or more found, 1 of 40 untouched scans wrongly marked |
 | Does **the bite** explain it? | [right for 95 of 104 places](#was-the-bite-the-reason) ground because of a high bite, wrong for 3, "can't say" for 6 |
 | Was **a side contact** ground too? | [31 of 32](#was-a-side-contact-ground) at 0.2 mm, 11 of 32 at 0.1 mm, 0 of 66 untouched crowns wrongly marked |
+| Is a piece missing from **the edge**? | [all 198 chips](#is-a-piece-missing-from-the-edge) of 0.3 mm depth or more found, 0 of 66 sound crowns wrongly marked |
 | How could **the design change** if the crown is made again? | [about 90% of the ground volume](#if-the-crown-is-made-again-a-changed-design) already taken away in the changed design |
 | Is the **same mistake repeated** over several crowns? | [2 of 2 hidden habits found](#several-crowns-is-there-a-repeated-mistake) in groups of eight crowns, 0 of 2 random groups wrongly called a habit |
 
@@ -211,6 +212,31 @@ One flat side contact per crown, ground on the computer, from file to answer:
 I set the limits on 16 of the 32 real scans, using other grindings. Real side adjustments are often smaller than 0.1 mm, so many of them will be
 missed: a mark means something, no mark means little. The page says a little less than was really taken away, for example 0.14 mm
 instead of 0.2. It needs a scan of the crown alone, because the teeth beside it hide the contact. It can't see a contact that is too loose.
+
+### Is a piece missing from the edge?
+
+In the same [survey of 1,777 dentists](https://pmc.ncbi.nlm.nih.gov/articles/PMC5793929/), open or badly fitting margins were the first reason for making a
+crown again. There are many causes, such as the preparation, the scan or the design. This tool can check only one of them: whether
+the edge of the finished crown is complete. A lab can do that before the crown goes out.
+
+`edge.py` walks around the edge of the design and asks at each point how far away the scanned crown is. A printed edge is about
+0.1 mm shorter and rounder everywhere, so only a place that is clearly worse than the edge around it is reported.
+
+One chip per crown, made on the computer, from file to answer:
+
+| Chip | Real scans of printed crowns | 34 other designs, scans made on the computer |
+|---|---|---|
+| 0.3 mm deep, 2 mm wide | 32 of 32 | 34 of 34 |
+| 0.5 mm deep, 1 mm wide | 32 of 32 | 34 of 34 |
+| 0.3 mm deep, 1 mm wide | 32 of 32 | 34 of 34 |
+| No chip, wrongly marked | 0 of 32 | 0 of 34 |
+
+- Two earlier versions wrongly marked four sound crowns among the 34 designs. Finding out why led to this version, so those 34 are not an
+  independent test of it.
+- In a quicker test, chips of only 0.2 mm were found about half of the time. The depth of narrow chips is reported too small.
+- These chips are round and clean. Real ones are not, and I haven't tested any.
+- It compares the crown with its design and not with the tooth. If the design has the wrong margin, or the edge is too short all the
+  way around, it says nothing. It needs a scan of the crown alone that shows the edge.
 
 ### Several crowns: is there a repeated mistake?
 
@@ -410,7 +436,7 @@ right, and the mistakes were fixed afterwards. Words it does not understand are 
 | `measure.py`, `compare.py` | measuring the crown and comparing it with the note |
 | `picture.py` | the picture of the crown |
 | `grind.py`, `simulate.py`, `build_grind.py` | finding where a crown was ground, and the test for it |
-| `check_scan.py`, `pattern.py`, `adjust.py`, `bite.py`, `space/` | comparing your own STL files, finding a repeated place, the changed design, the reason, and the web page |
+| `check_scan.py`, `pattern.py`, `adjust.py`, `bite.py`, `edge.py`, `space/` | comparing your own STL files, finding a repeated place, the changed design, the reason, the edge, and the web page |
 | `real_scans/` | the tests on real scans of crowns and teeth |
 | `build_web.py`, `build_queue.py` | preparing the data for the web page |
 | `app.py`, `page.html` | the local page, in Arabic and English |

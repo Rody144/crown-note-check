@@ -11,6 +11,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 import bite
+import edge
 import grind
 
 MOST_TRIANGLES = 1_500_000
@@ -213,6 +214,14 @@ def opposing_teeth(path, result):
     return points
 
 
+def follow(before, after, points):
+    """Move `points` the same way as the points `before` were moved to `after`."""
+    a, b = before.mean(0), after.mean(0)
+    u, _, v = np.linalg.svd((before - a).T @ (after - b))
+    turn = (u @ np.diag([1, 1, np.sign(np.linalg.det(u @ v))]) @ v).T
+    return (points - a) @ turn.T + b
+
+
 def compare(design_file, scan_file):
     """Everything the page shows. Raises Problem when the two files can't be compared."""
     points, faces = read_stl(design_file)
@@ -234,8 +243,8 @@ def compare(design_file, scan_file):
     out = np.where(outside(points, cloud))[0]
     if alone:
         fit, move = place(rest, points, direction)
-        rest = apply(move, rest)
-        rest = rest[outside(rest, rest)]
+        whole = apply(move, rest)
+        rest = whole[outside(whole, whole)]
     else:
         fit, back = find(points[out], scan, normals(scan, scan_faces))
         rest = apply(np.linalg.inv(back), rest)
@@ -253,6 +262,7 @@ def compare(design_file, scan_file):
         raise Problem("different")
     spots, extra, missing = grind.small_spots(d, n, placed, loss)
     side, side_extra = grind.side_spots(d, n, placed) if alone else (None, None)      # between teeth the side contacts are hidden
+    chips = edge.chips(cloud, follow(rest, placed, whole)) if alone else None
     hidden = cloud[~outside(cloud, cloud)]                             # the hollow: seen from below only
     inside = hidden[np.any([visible(hidden, cloud, way) for way in -sphere(120)[:60]], axis=0)]
-    return {"points": points, "faces": faces, "compared": out, "loss": loss, "extra": extra, "missing": missing, "spots": spots, "side": side, "side_extra": side_extra, "direction": direction, "scan": placed, "inside": inside, "turn": turn, "middle": middle, "file": file, "fit": fit, "seen": seen, "close": close, "alone": alone, "move": move if alone else np.linalg.inv(back)}
+    return {"points": points, "faces": faces, "compared": out, "loss": loss, "extra": extra, "missing": missing, "spots": spots, "chips": chips, "side": side, "side_extra": side_extra, "direction": direction, "scan": placed, "inside": inside, "turn": turn, "middle": middle, "file": file, "fit": fit, "seen": seen, "close": close, "alone": alone, "move": move if alone else np.linalg.inv(back)}
