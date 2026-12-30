@@ -252,6 +252,7 @@ def compare(design_file, scan_file):
     if close < SAME or seen < 0.6:
         raise Problem("different")
     spots, extra, missing = grind.small_spots(d, n, placed, loss)
+    side, side_extra = grind.side_spots(d, n, placed) if alone else (None, None)      # between teeth the side contacts are hidden
     hidden = cloud[~outside(cloud, cloud)]                             # the hollow: seen from below only
     inside = hidden[np.any([visible(hidden, cloud, way) for way in -sphere(120)[:60]], axis=0)]
-    return {"points": points, "faces": faces, "compared": out, "loss": loss, "extra": extra, "missing": missing, "spots": spots, "direction": direction, "scan": placed, "inside": inside, "turn": turn, "middle": middle, "file": file, "fit": fit, "seen": seen, "close": close, "alone": alone, "move": move if alone else np.linalg.inv(back)}
+    return {"points": points, "faces": faces, "compared": out, "loss": loss, "extra": extra, "missing": missing, "spots": spots, "side": side, "side_extra": side_extra, "direction": direction, "scan": placed, "inside": inside, "turn": turn, "middle": middle, "file": file, "fit": fit, "seen": seen, "close": close, "alone": alone, "move": move if alone else np.linalg.inv(back)}

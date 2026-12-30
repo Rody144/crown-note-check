@@ -66,3 +66,9 @@ def test_stands_the_crown_straight_however_the_file_lies():
         turn = check_scan.Rotation.random(random_state=k).as_matrix()
         ups.append(turn.T @ check_scan.biting_side_up(check_scan.fill(points @ turn.T, faces))[2])
     assert min(ups[0] @ u for u in ups[1:]) > np.cos(np.radians(5))
+
+
+def test_side_contact_is_found_and_hidden_between_teeth():
+    side = check_scan.compare(FILES / "design.stl", FILES / "scan_side.stl")
+    assert len(side["side"]) == 1 and side["spots"] == []
+    assert check_scan.compare(FILES / "design.stl", FILES / "scan_arch.stl")["side"] is None

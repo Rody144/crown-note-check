@@ -83,6 +83,12 @@ def biting_side(design, normals):
     return np.where((design[:, 2] > np.percentile(design[:, 2], 35)) & (normals[:, 2] > 0.3))[0]
 
 
+def side_walls(design, normals):
+    """The part of the walls where a crown can touch the teeth beside it: steep, and neither at the edge nor at the cusps."""
+    high = (design[:, 2] - design[:, 2].min()) / np.ptp(design[:, 2])
+    return np.where((abs(normals[:, 2]) < 0.35) & (high > 0.4) & (high < 0.88))[0]
+
+
 def spacing(design):
     """How far apart the points are around each point, in mm. A design is dense on some parts and thin on others."""
     return np.minimum(cKDTree(design).query(design, 7)[0][:, 6], 0.5)
@@ -100,15 +106,16 @@ def stands_out(design, normals, at):
     return np.stack(out, 1)
 
 
-def more_than_expected(design, normals, scan):
+def more_than_expected(design, normals, scan, at=None, really=True):
     """Missing material that the crown's own shape does not explain. Returns (missing, extra), in mm.
 
     A printed and scanned crown is a little rounder than its design: some is "missing" on every cusp and
     ridge without any grinding. That part is estimated from the crown itself and taken away, together with
     slow changes over the surface and a scan that is not placed perfectly. What is left is much calmer, so
-    small ground places show. A ground place also has to be really missing, not only more than its surroundings.
+    small ground places show. A ground place also has to be `really` missing, not only more than its surroundings.
+    `at`: the points to look at, the biting side if not given.
     """
-    at, loss = biting_side(design, normals), missing_here(design, normals, scan)
+    at, loss = biting_side(design, normals) if at is None else at, missing_here(design, normals, scan)
     dist, idx = cKDTree(design).query(design, 12)
     near = np.where((dist < 0.22) & np.isfinite(loss[idx]), loss[idx], 0)
     count = ((dist < 0.22) & np.isfinite(loss[idx])).sum(1)
@@ -123,8 +130,34 @@ def more_than_expected(design, normals, scan):
         left = rest - known @ fit
         weight = 1 / np.sqrt(1 + (left / max(2.5 * 1.48 * np.median(abs(left)), 1e-6)) ** 2)
     extra = np.full(len(design), np.nan)
-    extra[at] = np.where(count[at] > 0, np.minimum(left, calm[at]), np.nan)
+    extra[at] = np.where(count[at] > 0, np.minimum(left, calm[at]) if really else left, np.nan)
     return np.where(count > 0, calm, np.nan), extra
+
+
+def side_spots(design, normals, scan, least=0.07, edge=0.025, smallest=0.4):
+    """Ground places on the side walls, such as a contact that was too tight. Returns (spots, extra).
+
+    A side contact is ground only a little, and a scan placed 0.02 mm to one side already looks like grinding there. So
+    only what is missing compared with the wall around it counts. Limits set on real scans of 16 printed crowns.
+    """
+    at = side_walls(design, normals)
+    extra, out = np.full(len(design), np.nan), []
+    if len(at) < 100:
+        return out, extra
+    left = more_than_expected(design, normals, scan, at, really=False)[1]
+    at = at[np.isfinite(left[at])]
+    extra[at] = [left[at[k]].mean() for k in cKDTree(design[at]).query_ball_point(design[at], 0.35)]
+    hit = at[extra[at] > edge]
+    area = spacing(design) ** 2 * np.pi / 7
+    if len(hit):
+        pairs = cKDTree(design[hit]).query_pairs(0.4, output_type="ndarray")
+        part = connected_components(coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), (len(hit),) * 2), directed=False)[1]
+        for k in np.unique(part):
+            i = hit[part == k]
+            deepest = np.sort(extra[i])[-8:].mean()
+            if deepest >= least and area[i].sum() >= smallest:
+                out.append({"at": np.average(design[i], axis=0, weights=extra[i]), "depth": float(deepest), "area": float(area[i].sum())})
+    return sorted(out, key=lambda s: -s["depth"]), extra
 
 
 def small_spots(design, normals, scan, loss, least=EXTRA, smallest=0.2, edge=0.04):

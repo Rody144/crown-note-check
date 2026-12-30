@@ -7,12 +7,13 @@ should change in the design?**
 
 <img src="docs/ground.png" width="420" alt="A crown in 3D with two ground places in red. The bite explains the first place, but not the second.">
 
-You give it the design of a crown and a later scan, both as STL. It answers four questions:
+You give it the design of a crown and a later scan, both as STL. It answers five questions:
 
 | Question | How well it works |
 |---|---|
 | **Where** was it ground, and how much? | [50 of 50 places](#try-it-with-your-own-files) of 1 mm² or more found, 1 of 40 untouched scans wrongly marked |
 | Does **the bite** explain it? | [right for 95 of 104 places](#was-the-bite-the-reason) ground because of a high bite, wrong for 3, "can't say" for 6 |
+| Was **a side contact** ground too? | [31 of 32](#was-a-side-contact-ground) at 0.2 mm, 11 of 32 at 0.1 mm, 0 of 66 untouched crowns wrongly marked |
 | How could **the design change** if the crown is made again? | [about 90% of the ground volume](#if-the-crown-is-made-again-a-changed-design) already taken away in the changed design |
 | Is the **same mistake repeated** over several crowns? | [2 of 2 hidden habits found](#several-crowns-is-there-a-repeated-mistake) in groups of eight crowns, 0 of 2 random groups wrongly called a habit |
 
@@ -187,6 +188,29 @@ were made on the computer. I set the limits on 15 crowns and checked them on the
   wrongly put down to the bite. The files can't really tell these apart.
 - It looks only at closed teeth. Sideways movements are not included.
 - The opposing teeth in the example on the page are made up.
+
+### Was a side contact ground?
+
+In a [survey of 1,777 US dentists](https://pmc.ncbi.nlm.nih.gov/articles/PMC5793929/) (2017), a bad fit to the next tooth was ranked third of five
+reasons for making a crown again, close behind looks and shade. Occlusion was ranked last. The first versions of this tool looked
+only at the biting side, so they couldn't see a side contact that was too tight.
+
+Now `grind.py` checks the side walls too. It compares each place with the wall around it, because a scan placed only 0.02 mm to one side
+already looks like grinding there. If the biting side was ground as well, the page suggests looking at the contact first: a tight
+contact can keep a crown from going all the way down, and then the bite seems too high.
+
+One flat side contact per crown, ground on the computer, from file to answer:
+
+| Depth of the grinding | Real scans of printed crowns | 34 other designs, scans made on the computer |
+|---|---|---|
+| 0.2 mm | 31 of 32 | 30 of 34 |
+| 0.15 mm | 25 of 32 | 23 of 34 |
+| 0.1 mm | 11 of 32 | not tested |
+| Not ground, wrongly marked | 0 of 32 | 0 of 34 |
+
+I set the limits on 16 of the 32 real scans, using other grindings. Real side adjustments are often smaller than 0.1 mm, so many of them will be
+missed: a mark means something, no mark means little. The page says a little less than was really taken away, for example 0.14 mm
+instead of 0.2. It needs a scan of the crown alone, because the teeth beside it hide the contact. It can't see a contact that is too loose.
 
 ### Several crowns: is there a repeated mistake?
 

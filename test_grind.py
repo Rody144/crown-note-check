@@ -95,3 +95,26 @@ def test_a_place_with_few_design_points_is_not_too_small():
     keep = ~thin | (rng.random(len(d)) < 0.2)                          # five times fewer points around the ground place
     found = small(d[keep], n[keep], scan)
     assert len(found) == 1 and 0.7 < found[0]["area"] < 2.6            # really about 1.5 mm2
+
+
+def barrel(radius=4.5, step=0.12):
+    """A wall like a crown's: round, and widest at two thirds of the height, with a flat top."""
+    z, a = np.meshgrid(np.arange(0, 6, step), np.arange(0, 2 * np.pi, step / radius))
+    r = radius - 0.06 * (z - 4) ** 2
+    wall = np.c_[(r * np.cos(a)).ravel(), (r * np.sin(a)).ravel(), z.ravel()]
+    x, y = np.meshgrid(np.arange(-4, 4, step), np.arange(-4, 4, step))
+    top = np.c_[x.ravel(), y.ravel(), np.full(x.size, 6.0)][np.hypot(x, y).ravel() < 4]
+    normal = np.r_[np.c_[np.cos(a).ravel(), np.sin(a).ravel(), (0.12 * (z - 4)).ravel()], np.tile([0, 0, 1.0], (len(top), 1))]
+    return np.r_[wall, top], normal / np.linalg.norm(normal, axis=1)[:, None]
+
+
+@pytest.mark.parametrize("depth, places", [(0.0, 0), (0.2, 1)])
+def test_side_contact(depth, places):
+    d, n = barrel()
+    rng, u, at = np.random.default_rng(1), np.array([1.0, 0, 0]), np.array([4.5, 0, 4.0])
+    cut = np.where(np.linalg.norm(d - at, axis=1) < 2.2, np.maximum((d - at) @ u + depth, 0), 0) if depth else np.zeros(len(d))
+    scan = d - u * cut[:, None] + rng.normal(0, 0.008, d.shape)
+    found = grind.side_spots(d, n, scan)[0]
+    assert len(found) == places
+    if places:
+        assert np.linalg.norm(found[0]["at"] - at) < 1 and 0.08 < found[0]["depth"] <= 0.21
