@@ -20,4 +20,4 @@ Learning project by Raghad Kafafy, not a medical device. It is not yet tested on
 [Code and test results](https://github.com/Rody144/crown-note-check)
 
 Example scans: [He et al.](https://figshare.com/articles/dataset/34067511), CC BY 4.0. The crown was turned and
-ground on the computer, and the opposing teeth are made up.
+ground on the computer, and the opposing teeth are made up. In the example "sits too high" nothing was changed except that the jaw file was made smaller.

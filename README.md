@@ -7,7 +7,7 @@ should change in the design?**
 
 <img src="docs/ground.png" width="420" alt="A crown in 3D with two ground places in red. The bite explains the first place, but not the second.">
 
-You give it the design of a crown and a later scan, both as STL. It answers six questions:
+You give it the design of a crown and a later scan, both as STL. It answers seven questions:
 
 | Question | How well it works |
 |---|---|
@@ -15,10 +15,11 @@ You give it the design of a crown and a later scan, both as STL. It answers six 
 | Does **the bite** explain it? | [right for 95 of 104 places](#was-the-bite-the-reason) ground because of a high bite, wrong for 3, "can't say" for 6 |
 | Was **a side contact** ground too? | [31 of 32](#was-a-side-contact-ground) at 0.2 mm, 11 of 32 at 0.1 mm, 0 of 66 untouched crowns wrongly marked |
 | Is a piece missing from **the edge**? | [all 198 chips](#is-a-piece-missing-from-the-edge) of 0.3 mm depth or more found, 0 of 66 sound crowns wrongly marked |
+| Does the crown **sit where it was planned**? | [agrees within about 0.03 mm](#does-the-crown-sit-where-it-was-planned) with gaps the authors of the scans measured themselves, on 32 real crowns |
 | How could **the design change** if the crown is made again? | [about 90% of the ground volume](#if-the-crown-is-made-again-a-changed-design) already taken away in the changed design |
 | Is the **same mistake repeated** over several crowns? | [2 of 2 hidden habits found](#several-crowns-is-there-a-repeated-mistake) in groups of eight crowns, 0 of 2 random groups wrongly called a habit |
 
-**What these numbers are not:** the grinding was always added on the computer, on scans of real printed crowns or on real
+**What these numbers are not:** apart from the row about the crown's position, the grinding and chips were always added on the computer, on scans of real printed crowns or on real
 crown designs. Some of the crowns behind the first row were also used to set the limits. The tool hasn't been tested on
 crowns ground by a dentist yet. It measures with plain geometry, without a trained model.
 
@@ -212,6 +213,31 @@ One flat side contact per crown, ground on the computer, from file to answer:
 I set the limits on 16 of the 32 real scans, using other grindings. Real side adjustments are often smaller than 0.1 mm, so many of them will be
 missed: a mark means something, no mark means little. The page says a little less than was really taken away, for example 0.14 mm
 instead of 0.2. It needs a scan of the crown alone, because the teeth beside it hide the contact. It can't see a contact that is too loose.
+
+### Does the crown sit where it was planned?
+
+A crown can feel too high although its design is right, if it doesn't go all the way down. If you add the jaw scan that the crown was
+designed on, `seat.py` lines up the teeth beside the crown in both scans and measures where the crown ended up.
+
+This is the only part tested on something that really happened. The [open scans](https://figshare.com/articles/dataset/34067511) by He et al. show 32 printed crowns
+pressed onto prepared model teeth with 2 kg. The authors also published how much each tooth differs from its plan, and the gap between
+tooth and crown. A crown should sit higher by exactly these two together:
+
+| Biting surface of the tooth | Tooth error + gap, compared with the height measured here |
+|---|---|
+| Cheek side | differs by 0.03 mm (standard deviation within the four groups), correlation 0.68 |
+| Tongue side | differs by 0.03 mm, correlation 0.81 |
+
+- The gap alone doesn't correlate with the height. I had expected that at first. Most of the height differences in this study come from the
+  tooth being higher or lower than planned. The gap still adds something: shuffled gaps did as well in 0.1 to 2.5% of the tries.
+- The crowns sat between 0.17 mm deeper and 0.14 mm higher than planned. Only differences of 0.1 mm or more are called higher or deeper.
+- With the crown lifted by 0.1, 0.2 or 0.3 mm on the computer, all 96 heights were right within 0.001 mm. That is an easy test, because
+  nothing else changed.
+- These were model teeth and one tooth shape. In a mouth, the teeth beside the crown can move or be ground, and then the answer is wrong.
+- None of these crowns was ground. One of the 32 was wrongly marked as ground on the biting side.
+
+The tool can't say why a crown sits high. I also tried to find lumps inside the crown that could hold it up. On the same 32 crowns the
+marked ones didn't sit higher than the others, so I left that out.
 
 ### Is a piece missing from the edge?
 
@@ -436,7 +462,7 @@ right, and the mistakes were fixed afterwards. Words it does not understand are 
 | `measure.py`, `compare.py` | measuring the crown and comparing it with the note |
 | `picture.py` | the picture of the crown |
 | `grind.py`, `simulate.py`, `build_grind.py` | finding where a crown was ground, and the test for it |
-| `check_scan.py`, `pattern.py`, `adjust.py`, `bite.py`, `edge.py`, `space/` | comparing your own STL files, finding a repeated place, the changed design, the reason, the edge, and the web page |
+| `check_scan.py`, `pattern.py`, `adjust.py`, `bite.py`, `edge.py`, `seat.py`, `space/` | comparing your own STL files, finding a repeated place, the changed design, the reason, the edge, the position, and the web page |
 | `real_scans/` | the tests on real scans of crowns and teeth |
 | `build_web.py`, `build_queue.py` | preparing the data for the web page |
 | `app.py`, `page.html` | the local page, in Arabic and English |

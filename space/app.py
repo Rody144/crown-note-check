@@ -14,9 +14,10 @@ from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from check_scan import Problem, compare, normals, opposing_teeth  # noqa: E402
+from check_scan import Problem, compare, normals, opposing_teeth, sitting  # noqa: E402
 import adjust  # noqa: E402
 import bite  # noqa: E402
+import seat  # noqa: E402
 import several  # noqa: E402
 from texts import TEXTS  # noqa: E402
 
@@ -31,6 +32,8 @@ except ImportError:
 
 CREAM, RED = np.array([0.62, 0.46, 0.21]), np.array([0.55, 0.01, 0.01])   # linear light, as glTF wants
 EXAMPLES = {k: (str(HERE / "examples/design.stl"), str(HERE / f"examples/scan_{k}.stl")) for k in ("alone", "side", "edge", "arch")}
+EXAMPLES["high"] = tuple(str(HERE / f"examples/high/{n}.stl") for n in ("design", "scan"))
+JAW = str(HERE / "examples/high/jaw.stl")
 OPPOSING = str(HERE / "examples/opposing_made_up.stl")
 READY = HERE / "examples" / "ready"                                    # the finished example the page opens with, made by space/make_ready.py
 SET_DIRECTION = "(lang) => { document.querySelector('.gradio-container').dir = lang === 'ar' ? 'rtl' : 'ltr'; return lang; }"
@@ -158,6 +161,17 @@ def sides(result, t):
     return [*lines, "", t["side_high"]] if result["depths"] else lines
 
 
+def position(result, t):
+    """Whether the crown sits where it was planned. Needs the jaw scan it was designed on."""
+    if result.get("jaw_problem"):
+        return ["", f"⚠️ {t['problems'][result['jaw_problem']]}"]
+    if "sits" not in result:
+        return []
+    up = result["sits"]
+    key = "sits_high" if up >= seat.AS_PLANNED else "sits_low" if up <= -seat.AS_PLANNED else "sits_right"
+    return ["", f"### {t['sits']}", "", t[key].format(mm=abs(up)), "", t["sits_note"]]
+
+
 def edges(result, t):
     """The edge of the crown. Only a scan of the crown alone shows it."""
     if "chips" not in result or result["chips"] is None:
@@ -171,15 +185,15 @@ def words(result, lang, example):
     t = TEXTS[lang]
     if "problem" in result:
         return f"## ⚠️ {t['problems'][result['problem']]}"
-    depths = result["depths"]
-    title = t["found"].get(len(depths), t["found"]["many"]).format(n=len(depths)) if depths else t["side_only"] if result.get("side") else t["edge_only"] if result.get("chips") else t["none"]
+    depths, high = result["depths"], result.get("sits", 0) >= seat.AS_PLANNED
+    title = t["found"].get(len(depths), t["found"]["many"]).format(n=len(depths)) if depths else t["side_only"] if result.get("side") else t["edge_only"] if result.get("chips") else t["high_only"] if high else t["none"]
     lines = [f"## {t['for_example'] + title[:1].lower() + title[1:] if example else title}", *(f"- {t['place'].format(i=i, mm=mm)}" for i, mm in enumerate(depths, 1))]
-    if not depths and not result.get("side") and not result.get("chips"):
+    if not depths and not result.get("side") and not result.get("chips") and not high:
         lines.append(t["none_info"])
-    lines += sides(result, t) + edges(result, t)
+    lines += position(result, t) + sides(result, t) + edges(result, t)
     lines += ["", t["check"].format(share=100 * result["close"])]
     if example:
-        lines += ["", f"*{t['example']}*" + (f" *{t['example_bite']}*" if result.get("reasons") else "")]
+        lines += ["", f"*{t['example_real'] if 'sits' in result else t['example']}*" + (f" *{t['example_bite']}*" if result.get("reasons") else "")]
     return "\n".join(lines)
 
 
@@ -195,7 +209,7 @@ def again(result, lang, least=None):
     return "\n".join([*lines, "", t["next_note"]])
 
 
-def run(design, scan, opposing, lang, least=None):
+def run(design, scan, opposing, jaw, lang, least=None):
     file = None
     example = any((design, scan) == pair for pair in EXAMPLES.values())
     if not design or not scan:
@@ -206,6 +220,13 @@ def run(design, scan, opposing, lang, least=None):
             proposal = adjust.propose(found)
             answer = {"depths": [s["depth"] for s in found["spots"]], "side": found["side"] and [s["depth"] for s in found["side"]], "chips": found["chips"] and [{k: c[k] for k in ("depth", "width")} for c in found["chips"]], "close": found["close"], "places": proposal["places"] if proposal else []}
             file = save_design(proposal) if proposal else None
+            if jaw:
+                try:
+                    if found["alone"]:
+                        raise Problem("jaw_alone")
+                    answer["sits"] = sitting(jaw, found)
+                except Problem as problem:
+                    answer["jaw_problem"] = str(problem) if str(problem) in ("jaw_alone", "jaw_place") else "jaw_file"
             if opposing and proposal:
                 try:
                     way = found["compared"]
@@ -222,14 +243,14 @@ def run(design, scan, opposing, lang, least=None):
 
 
 def run_example(kind, lang, least):
-    return run(*EXAMPLES[kind], OPPOSING if kind == "alone" else None, lang, least)
+    return run(*EXAMPLES[kind], OPPOSING if kind == "alone" else None, JAW if kind == "high" else None, lang, least)
 
 
 def translate(lang, last, crowns, least):
     t = TEXTS[lang]
-    return (opening(lang), t["yours"], t["privacy"], gr.update(label=t["design"]), gr.update(label=t["scan"]), t["go"], t["alone"], t["side_example"], t["edge_example"], t["arch"],
+    return (opening(lang), t["yours"], t["privacy"], gr.update(label=t["design"]), gr.update(label=t["scan"]), t["go"], t["alone"], t["side_example"], t["edge_example"], t["arch"], t["high_example"],
             t["how"], gr.update(label=t["result"]), words(last[0], lang, last[1]) if last else "", foot(lang), again(last[0], lang, least) if last else "",
-            gr.update(label=t["opposing"]), gr.update(label=t["least"], info=t["least_info"]), gr.update(label=t["file"]), gr.update(label=t["one_tab"]), gr.update(label=t["many_tab"]), *several.translate(lang, crowns))
+            gr.update(label=t["opposing"]), gr.update(label=t["jaw"]), gr.update(label=t["least"], info=t["least_info"]), gr.update(label=t["file"]), gr.update(label=t["one_tab"]), gr.update(label=t["many_tab"]), *several.translate(lang, crowns))
 
 
 def foot(lang):
@@ -256,10 +277,11 @@ with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
                     design = gr.File(label=T["design"], file_types=[".stl"], height=130)
                     scan = gr.File(label=T["scan"], file_types=[".stl"], height=130)
                     opposing = gr.File(label=T["opposing"], file_types=[".stl"], height=130)
+                    jaw = gr.File(label=T["jaw"], file_types=[".stl"], height=130)
                     least = gr.Dropdown([(f"{k / 10:.1f} mm", k / 10) for k in range(3, 21)], value=None, label=T["least"], info=T["least_info"])
                     go = gr.Button(T["go"], variant="primary")
                     with gr.Row():
-                        alone, side, chip, arch = (gr.Button(T[k], size="sm") for k in ("alone", "side_example", "edge_example", "arch"))
+                        alone, side, chip, arch, high = (gr.Button(T[k], size="sm") for k in ("alone", "side_example", "edge_example", "arch", "high_example"))
                     private = gr.Markdown(T["privacy"])
                 with gr.Column(elem_classes="result"):
                     answer = gr.Markdown(words(FIRST, "en", True) if FIRST else "", elem_classes="answer")
@@ -271,13 +293,14 @@ with gr.Blocks(title=T["title"], css=CSS, delete_cache=(600, 3600)) as demo:
             crowns, many = several.build(language, paint)
     end = gr.Markdown(foot("en"))
     outputs = [shape, answer, last, next_one, changed]
-    go.click(run, [design, scan, opposing, language, least], outputs, api_name=False, concurrency_limit=2)
+    go.click(run, [design, scan, opposing, jaw, language, least], outputs, api_name=False, concurrency_limit=2)
     alone.click(lambda lang, mm: run_example("alone", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
     side.click(lambda lang, mm: run_example("side", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
     chip.click(lambda lang, mm: run_example("edge", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
     arch.click(lambda lang, mm: run_example("arch", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
+    high.click(lambda lang, mm: run_example("high", lang, mm), [language, least], outputs, api_name=False, concurrency_limit=2)
     least.change(lambda last, lang, mm: again(last[0], lang, mm) if last else "", [last, language, least], next_one, api_name=False, show_progress="hidden")
-    language.change(translate, [language, last, crowns, least], [head, yours, private, design, scan, go, alone, side, chip, arch, how, shape, answer, end, next_one, opposing, least, changed, one_tab, many_tab, *many],
+    language.change(translate, [language, last, crowns, least], [head, yours, private, design, scan, go, alone, side, chip, arch, high, how, shape, answer, end, next_one, opposing, jaw, least, changed, one_tab, many_tab, *many],
                     js="(lang, last, crowns, least) => { (" + SET_DIRECTION + ")(lang); return [lang, last, crowns, least]; }", api_name=False)
 
 if __name__ == "__main__":
